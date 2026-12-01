@@ -1,6 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import primeCodeSymbol from '../../assets/prime-code-symbol.png';
+import { navegacion } from '../../data/navegacion';
+
+const linkClass =
+  'rounded transition-colors hover:text-celeste focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste';
 ---
 
 <header
@@ -28,15 +32,19 @@ import primeCodeSymbol from '../../assets/prime-code-symbol.png';
     aria-label="Principal"
     class="flex items-center gap-x-[calc(var(--u)*1.9)] gap-y-3 text-[max(14px,calc(var(--u)*0.98))]"
   >
-    <a href="#inicio" class="rounded transition-colors hover:text-celeste focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste">Inicio</a>
-    <a href="#nosotros" class="rounded transition-colors hover:text-celeste focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste">Nosotros</a>
-    <a href="#servicios" class="inline-flex items-center gap-2 rounded transition-colors hover:text-celeste focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste">
-      Servicios
-      <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-        <path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </a>
-    <a href="#clientes" class="rounded transition-colors hover:text-celeste focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste">Clientes</a>
-    <a href="#contacto" class="rounded transition-colors hover:text-celeste focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste">Contacto</a>
+    {
+      navegacion.map((item) =>
+        item.href === '#servicios' ? (
+          <a href={item.href} class:list={['inline-flex items-center gap-2', linkClass]}>
+            {item.nombre}
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+              <path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        ) : (
+          <a href={item.href} class={linkClass}>{item.nombre}</a>
+        ),
+      )
+    }
   </nav>
 </header>
