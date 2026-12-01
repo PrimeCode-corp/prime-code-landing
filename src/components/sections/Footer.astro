@@ -1,8 +1,79 @@
 ---
-// Footer: 4 columnas (Prime Code, Servicios, Redes, Hablemos de tu proyecto) y fila legal.
+// Footer: línea superior, 4 columnas (Prime Code, Servicios, Redes, Hablemos de tu proyecto) y fila legal.
+// Diseño: PrimeFooter.dc.html (artboard 1440 × 600). Solo escritorio: la versión móvil aún no está diseñada.
+import { navegacion } from '../../data/navegacion';
+import { servicios } from '../../data/servicios';
+import { correo, redes, agendaHref, privacidadHref } from '../../data/contacto';
+
+const columnas = [
+  { titulo: 'Prime Code', delay: 'animate-delay-200', links: navegacion },
+  { titulo: 'Servicios', delay: 'animate-delay-280', links: servicios },
+  { titulo: 'Redes', delay: 'animate-delay-360', links: redes },
+];
+
+const linkClass =
+  'rounded-sm transition-colors hover:text-celeste focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste';
+const tituloClass =
+  'mb-[calc(var(--u)*1.4)] font-display text-[max(18px,calc(var(--u)*1.67))] leading-none font-semibold uppercase';
 ---
 
-<footer id="footer" class="flex flex-col items-center justify-center gap-6 section-frame py-[max(48px,calc(var(--u)*6))] bg-cacao-950">
-  <h2 class="font-display text-display-xl font-semibold uppercase text-center text-crema">FOOTER</h2>
-  <p class="font-mono text-caption uppercase text-crema/60">#footer · alto según contenido</p>
+<footer id="footer" class="section-frame bg-cacao-950 pb-[calc(var(--u)*2.6)] text-crema">
+  <span
+    aria-hidden="true"
+    class="block h-px origin-left animate-footer-draw bg-crema/35 animate-delay-50"></span>
+
+  <div class="flex flex-wrap gap-[calc(var(--u)*3)] pt-[calc(var(--u)*5.2)] pb-[calc(var(--u)*4.6)]">
+    {
+      columnas.map((col) => (
+        <nav aria-label={col.titulo} class:list={['min-w-[160px] flex-[1_1_0] animate-footer-fade', col.delay]}>
+          <h2 class={tituloClass}>{col.titulo}</h2>
+          <ul class="text-[max(14px,calc(var(--u)*1.04))] leading-[2.1] font-light">
+            {col.links.map((link) => (
+              <li>
+                <a href={link.href} class={linkClass}>
+                  {link.nombre}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+
+    <div class="flex min-w-[220px] flex-[1.3_1_0] animate-footer-fade flex-col items-end animate-delay-440">
+      <div class="flex flex-col items-start">
+        <h2 class={tituloClass}>Hablemos de tu proyecto</h2>
+        <a
+          href={agendaHref}
+          class="inline-flex h-[max(46px,calc(var(--u)*3.6))] items-center rounded bg-celeste px-[calc(var(--u)*1.8)] font-display text-[max(15px,calc(var(--u)*1.25))] font-semibold tracking-[0.02em] text-cacao uppercase shadow-offset transition-[translate,box-shadow] duration-200 ease-in-out hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-offset-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste"
+        >
+          Agenda una reunión
+        </a>
+        <a
+          href={`mailto:${correo}`}
+          class:list={[
+            'mt-[calc(var(--u)*1.4)] text-[max(14px,calc(var(--u)*1.04))] font-light underline underline-offset-4',
+            linkClass,
+          ]}
+        >
+          {correo}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <span
+    aria-hidden="true"
+    class="block h-px origin-left animate-footer-draw bg-crema/35 animate-delay-300"></span>
+
+  <div
+    class="flex animate-footer-fade flex-wrap items-center justify-between gap-4 pt-[calc(var(--u)*2)] text-[max(12px,calc(var(--u)*0.83))] animate-delay-500"
+  >
+    <div class="flex items-center gap-[calc(var(--u)*1.1)]">
+      <p class="font-light text-crema/70">© 2026 Prime Code S.A.C. · Tarapoto, San Martín · Perú</p>
+      <span aria-hidden="true" class="h-[1.4em] w-px bg-crema/35"></span>
+      <a href={privacidadHref} class:list={['font-semibold', linkClass]}>Política de privacidad</a>
+    </div>
+    <p class="font-semibold">Prime Code</p>
+  </div>
 </footer>
