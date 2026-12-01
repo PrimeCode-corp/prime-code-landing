@@ -10,19 +10,33 @@ import Diferenciales from '../components/sections/Diferenciales.astro';
 import Testimonios from '../components/sections/Testimonios.astro';
 import CTA from '../components/sections/CTA.astro';
 import Footer from '../components/sections/Footer.astro';
+
+// Secciones visibles. Se ocultan las que todavía son cascarón (sin pasar del diseño).
+// Al terminar una sección, cambiar su valor a `true`.
+// Las secciones ocultas no se renderizan (ni HTML ni JS), pero su componente se conserva.
+const mostrar = {
+  nosotros: true,
+  clientes: true,
+  soluciones: false, // cascarón
+  servicios: false, // cascarón
+  diferenciales: true,
+  testimonios: false, // cascarón
+  cta: false, // cascarón
+  footer: true,
+};
 ---
 
 <Layout>
   <Header />
   <main>
     <Hero />
-    <Nosotros />
-    <Clientes />
-    <Soluciones />
-    <Servicios />
-    <Diferenciales />
-    <Testimonios />
-    <CTA />
+    {mostrar.nosotros && <Nosotros />}
+    {mostrar.clientes && <Clientes />}
+    {mostrar.soluciones && <Soluciones />}
+    {mostrar.servicios && <Servicios />}
+    {mostrar.diferenciales && <Diferenciales />}
+    {mostrar.testimonios && <Testimonios />}
+    {mostrar.cta && <CTA />}
   </main>
-  <Footer />
+  {mostrar.footer && <Footer />}
 </Layout>
