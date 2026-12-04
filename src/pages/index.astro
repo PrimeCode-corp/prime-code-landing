@@ -58,7 +58,18 @@ const mostrar = {
         </div>
       )
     }
-    {mostrar.clientes && <Clientes />}
+    <!--
+      Escenario de Clientes: la sección queda fija en pantalla mientras la esfera cae sobre el botón
+      "Cotizar" (src/scripts/hilo.ts). El espaciador solo existe con la esfera activa.
+    -->
+    {
+      mostrar.clientes && (
+        <div data-hilo-escenario-clientes>
+          <Clientes />
+          <div data-hilo-espacio-clientes aria-hidden="true" class="hidden h-[140vh] in-data-[hilo-fusion=si]:block" />
+        </div>
+      )
+    }
     {mostrar.soluciones && <Soluciones />}
     {mostrar.servicios && <Servicios />}
     {mostrar.diferenciales && <Diferenciales />}

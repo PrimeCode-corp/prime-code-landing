@@ -97,6 +97,14 @@
     <filter id="hilo-cometa-resplandor" x="-150%" y="-50%" width="400%" height="200%">
       <feGaussianBlur stdDeviation="9"></feGaussianBlur>
     </filter>
+    <!--
+      Recorte de la esfera con la forma del botón "Cotizar" de Clientes: todo menos el botón (regla par-impar).
+      hilo.ts actualiza el trazo y lo aplica solo mientras la esfera está cerca del botón, para que el
+      botón quede por encima de su brillo (la capa de la esfera va sobre toda la página).
+    -->
+    <clipPath id="hilo-sin-boton" clipPathUnits="userSpaceOnUse">
+      <path data-hilo-recorte-trazo clip-rule="evenodd" d=""></path>
+    </clipPath>
   </defs>
 
   <!-- Ruta invisible por la que viaja la esfera (la crea el script). -->
@@ -108,6 +116,7 @@
   -->
   <g data-hilo-fragmentos></g>
 
+  <g data-hilo-recorte>
   <g data-hilo-chispa>
     <!-- La esfera en sí: al final del recorrido hilo.ts la encoge y la apaga cuando se fracciona en luces. -->
     <g data-hilo-estallido>
@@ -136,6 +145,7 @@
       </g>
     </g>
     </g>
+  </g>
   </g>
 </svg>
 

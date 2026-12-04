@@ -73,6 +73,14 @@ const AJUSTES = {
   caminoAtras: 30, //        px de ruta por detrás de la esfera en que sigue abierto del todo
   caminoSuave: 90, //        px de ruta en que cada línea termina de abrirse (por delante) o de cerrarse (por detrás)
   giroCola: 0.08, //         rapidez con que el rabito gira al cambiar de dirección (0–1 por cuadro)
+  caidaInicio: 0.1, //       caída libre en Clientes: altura de la pantalla (fracción, desde arriba) a la que la esfera acompaña el scroll y desde la que cae
+  caidaDuracion: 0.95, //    segundos que dura la caída hasta el botón "Cotizar"
+  caidaBote: 22, //          px que rebota al posarse
+  salvaInicio: 0.5, //      en qué punto de la caída (0-1) el botón "Cotizar" sale a recibir a la esfera
+  salvaDuracion: 0.46, //    cuánto tarda en llegar (fracción de la caída): con 0.5 + 0.46 llega justo antes que la esfera
+  confiaGrande: 1.85, //     cuánto más grande se ve "Confía en nosotros." hasta que la esfera se posa
+  esperaMaxima: 2500, //     ms que, como mucho, se retiene la página en Clientes esperando a que la esfera termine de formarse
+  caidaSobre: 12, //         px por encima del borde superior del botón en que queda el centro de la esfera
   escritorio: 1024, //       desde este ancho se muestra la esfera
   espera: 200, //            ms de espera antes de recalcular tras un cambio de tamaño
 };
@@ -336,6 +344,25 @@ async function iniciar() {
 
 
   let alCuadro: (() => void) | null = null;
+  let caidaLibre: gsap.core.Timeline | null = null;
+  // Bloqueo del scroll durante la caída libre: mientras dura, se ignoran rueda, toque y teclas de
+  // desplazamiento. Se suelta al posarse la esfera.
+  let bloqueado = false;
+  const TECLAS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ']);
+  // Momento del último gesto de desplazamiento del usuario (rueda, toque o teclas). Sirve para distinguir
+  // su scroll del de un enlace del menú, que no debe quedar detenido en Clientes.
+  let ultimoGesto = -1e9;
+  const frenar = (e: Event) => {
+    if (e instanceof KeyboardEvent && !TECLAS.has(e.key)) return;
+    ultimoGesto = performance.now();
+    if (bloqueado) e.preventDefault();
+  };
+  window.addEventListener('wheel', frenar, { passive: false });
+  window.addEventListener('touchmove', frenar, { passive: false });
+  window.addEventListener('keydown', frenar);
+  const soltar = () => {
+    bloqueado = false;
+  };
   let yaConstruida = false;
 
   function construir() {
@@ -344,6 +371,10 @@ async function iniciar() {
     // El acercamiento se deshace antes de medir (la sección ampliada falsearía las medidas).
     zoom?.kill();
     zoom = null;
+    caidaLibre?.kill();
+    caidaLibre = null;
+    gsap.set('[data-hilo-confia], [data-hilo-confia-resto]', { clearProps: 'transform,transformOrigin,opacity,visibility' });
+    soltar();
     capaFragmentos!.replaceChildren();
     if (ampliada) {
       gsap.set(ampliada, { clearProps: 'transform,transformOrigin' });
@@ -694,8 +725,86 @@ async function iniciar() {
         if (chevron.dataset.parar === 'si') chevron.dataset.avanza = 'no';
       };
     }
+    // Caída libre en Clientes. Al soltarse Nosotros, la esfera sube con la página hasta `caidaInicio` de
+    // la pantalla y desde ahí la acompaña (queda a esa altura mientras la página sigue). Cuando Clientes
+    // llega a su encuadre queda fija en pantalla (sticky, con un espaciador: index.astro), y con la
+    // pantalla ya quieta la esfera cae acelerando (como por gravedad) por la línea de la cuadrícula, se
+    // posa sobre el botón "Cotizar" con un bote corto y el botón da un pulso. La caída tiene su propio
+    // tiempo (no sigue al scroll): mientras dura, el scroll se mantiene dentro del tramo fijo, donde
+    // moverlo no cambia nada en pantalla (así no hay tirones). Si el usuario vuelve a subir, se deshace.
+    const botonCaida = ancla('clientes-cotizar');
+    const recorte = svg!.querySelector<SVGGElement>('[data-hilo-recorte]');
+    const trazoRecorte = svg!.querySelector<SVGPathElement>('[data-hilo-recorte-trazo]');
+    recorte?.removeAttribute('clip-path');
+    const seccionCaida = botonCaida?.closest<HTMLElement>('section') ?? null;
+    const escenarioCaida = seccionCaida?.closest<HTMLElement>('[data-hilo-escenario-clientes]') ?? null;
+    const espacioCaida = escenarioCaida?.querySelector<HTMLElement>('[data-hilo-espacio-clientes]') ?? null;
+    const caida = { t: 0, bote: 0, salva: 0, vuelta: 0 };
+    let salvaX = 0;
+    let cayendo = false;
+    let esperandoCaida = false;
+    let esperaDesde = 0;
+    // Momentos de la animación: cuando la esfera ya está posada (termina el bote) y cuando el botón
+    // "Cotizar" terminó de volver a su sitio con ella encima; ahí se libera el scroll.
+    const posadaEn = AJUSTES.caidaDuracion + 0.34;
+    const vueltaEn = posadaEn + 0.12;
+    const vueltaDura = 0.7;
+    const liberaEn = vueltaEn + vueltaDura;
+    // Tramo fijo de Clientes (scroll en que empieza y termina), dónde queda la sección en pantalla
+    // mientras está fija, su posición natural en el documento y el botón dentro de ella.
+    const pin = { inicio: 0, fin: 0, arriba: 0, natural: 0, boton: 0 };
+    if (botonCaida && seccionCaida && escenarioCaida && espacioCaida) {
+      // Centrada en pantalla o, si es más alta que la pantalla, con su borde inferior abajo.
+      const altoSeccion = seccionCaida.offsetHeight;
+      const vhc = window.innerHeight;
+      pin.arriba = altoSeccion <= vhc ? (vhc - altoSeccion) / 2 : vhc - altoSeccion;
+      seccionCaida.style.setProperty('--hilo-clientes-arriba', `${pin.arriba}px`);
+      pin.natural = caja(escenarioCaida).y;
+      pin.inicio = pin.natural - pin.arriba;
+      pin.fin = pin.inicio + espacioCaida.offsetHeight;
+      // El botón empieza en su sitio (bajo la frase) y en plena caída se desliza para "salvar" a la
+      // esfera: se mueve solo en horizontal, hasta quedar centrado sobre la línea de la cuadrícula (el
+      // borde izquierdo de su celda). Las cajas no ven ese corrimiento, que va por una variable CSS.
+      const b = cajaEn(botonCaida, seccionCaida);
+      const celda = ancla('clientes-final');
+      if (celda) salvaX = cajaEn(celda, seccionCaida).x - b.cx;
+      pin.boton = b.y - AJUSTES.caidaSobre;
+      botonCaida.dataset.hiloEstado = 'off';
+      caidaLibre = gsap
+        .timeline({ paused: true })
+        .to(caida, { t: 1, duration: AJUSTES.caidaDuracion, ease: 'power2.in' })
+        .to(caida, { bote: AJUSTES.caidaBote, duration: 0.17, ease: 'power2.out' })
+        .to(caida, { bote: 0, duration: 0.17, ease: 'power2.in' })
+        // El botón sale cuando la esfera va por la mitad de la caída y llega justo antes que ella.
+        .to(
+          caida,
+          { salva: 1, duration: AJUSTES.caidaDuracion * AJUSTES.salvaDuracion, ease: 'power2.inOut' },
+          AJUSTES.caidaDuracion * AJUSTES.salvaInicio,
+        );
+      // Ya posada, enseguida el botón vuelve a su sitio con la esfera encima,
+      // "Confía en nosotros." (que hasta aquí se ve ampliada y más abajo) sube a su sitio y a su tamaño, y
+      // aparece la promesa. Solo transformaciones y opacidad.
+      caidaLibre.to(caida, { vuelta: 1, duration: vueltaDura, ease: 'power2.inOut' }, vueltaEn);
+      const confia = seccionCaida.querySelector<HTMLElement>('[data-hilo-confia]');
+      const restoConfia = seccionCaida.querySelector<HTMLElement>('[data-hilo-confia-resto]');
+      if (confia && restoConfia) {
+        // Al inicio, ampliada y centrada en el espacio que hay entre el borde de la celda y el botón.
+        const c0 = cajaEn(confia, seccionCaida);
+        const techo = celda ? cajaEn(celda, seccionCaida).y : c0.y;
+        const baja = Math.max(0, techo + (b.y - techo - c0.h * AJUSTES.confiaGrande) / 2 - c0.y);
+        caidaLibre
+          .fromTo(
+            confia,
+            { scale: AJUSTES.confiaGrande, y: baja, transformOrigin: 'left top' },
+            { scale: 1, y: 0, duration: vueltaDura, ease: 'power2.inOut' },
+            vueltaEn,
+          )
+          .fromTo(restoConfia, { autoAlpha: 0, y: restoConfia.offsetHeight * 0.3 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power2.out' }, vueltaEn + 0.22);
+      }
+    }
+
     // En cada cuadro: posición, color, fusión, camino en el párrafo, rabito y fraccionamiento final.
-    const estado = { previo: -1, velocidad: 0, sentido: 1, cola: 0, colaVisible: 0 };
+    const estado = { previo: -1, velocidad: 0, sentido: 1, cola: 0, colaVisible: 0, caida: 0, scroll: 0 };
     alCuadro = () => {
       const L = avance.L;
       const delta = estado.previo < 0 ? 0 : L - estado.previo;
@@ -725,27 +834,13 @@ async function iniciar() {
       // atrasada: el navegador mueve la página antes de que este código corra, y la esfera y las luces
       // se verían corridas respecto a la sección (hasta pisar las tarjetas).
       const fijada = scroll < scrollFijo || (scroll > inicioNosotros && scroll < inicioNosotros + scrollNosotros);
-      if ((svg!.dataset.fijo === 'si') !== fijada) svg!.dataset.fijo = fijada ? 'si' : 'no';
-      const enPantalla = fijada ? scroll : 0;
-
-      // Doble chevrón de "Cómo trabajamos": avanza en bucle mientras dura el acercamiento. Al terminar
-      // (o al volver atrás) completa la vuelta en curso antes de detenerse, para no cortarse a medias.
-      if (chevron) {
-        const avanceZoom = zoom ? zoom.progress() : 0;
-        const acercando = avanceZoom > 0.01 && avanceZoom < 0.99;
-        if (acercando) {
-          chevron.dataset.parar = 'no';
-          if (chevron.dataset.avanza !== 'si') chevron.dataset.avanza = 'si';
-        } else if (chevron.dataset.avanza === 'si') {
-          chevron.dataset.parar = 'si';
-        }
-      }
 
       // Fraccionamiento final: avanza con el scroll entre el final de la ruta y `finLuces` (con inercia),
       // pero solo cuando la esfera llegó al final de la ruta; si llega tarde, lo alcanza de forma gradual.
       const tramoLuces = Math.max(1, inicioNosotros + scrollNosotros * AJUSTES.finLuces - duracion);
       const objetivoFinal = L >= total - AJUSTES.llegadaFinal ? Math.min(1, Math.max(0, (scroll - duracion) / tramoLuces)) : 0;
-      avanceFinal += (objetivoFinal - avanceFinal) * 0.08;
+      // (Si la página ya espera en el punto de la caída libre, las luces se apuran para no hacerla esperar.)
+      avanceFinal += (objetivoFinal - avanceFinal) * (esperandoCaida ? 0.2 : 0.08);
       if (Math.abs(objetivoFinal - avanceFinal) < 0.0005) avanceFinal = objetivoFinal;
       const f = avanceFinal;
       const ventana = 0.05;
@@ -827,7 +922,6 @@ async function iniciar() {
           }
         });
       }
-      capaFragmentos!.setAttribute('transform', `translate(${corrX} ${corrY - enPantalla}) scale(${escalaZoom})`);
       // La esfera: se deshace en `fraccion`; luego, ya en el nuevo punto, se forma con las luces que llegan.
       const deshecha = Math.min(1, f / AJUSTES.fraccion);
       const reformada = llegadas / fragmentos.length;
@@ -836,15 +930,120 @@ async function iniciar() {
       estallido!.setAttribute('transform', `scale(${f <= 0 ? 1 : 0.15 + 0.85 * cuerpo})`);
       estallido!.setAttribute('opacity', String(f <= 0 ? 1 : Math.min(1, cuerpo * 2.5)));
       const lugar = enReunion ? reunionFinal : p;
+      const baseY = escalaZoom * lugar.y + corrY + fijo;
+      // Altura de la esfera en pantalla. Sin caída es la de siempre; en Clientes sale de mezclar su punto
+      // de partida (sube con la página y se queda en `caidaInicio`) con su destino sobre el botón.
+      let enY = baseY - scroll;
+      let fijaClientes = false;
+      let conBoton = 0; // corrimiento horizontal de la esfera cuando viaja sobre el botón
+      if (caidaLibre && botonCaida) {
+        const vhc = window.innerHeight;
+        const suelta = !fijada && scroll >= inicioNosotros + scrollNosotros;
+        const lista = enReunion && f >= 1;
+        const delUsuario = performance.now() - ultimoGesto < 1500;
+        const enTramo = scroll >= pin.inicio - 1 && scroll <= pin.fin;
+        esperandoCaida = !cayendo && suelta && !lista && scroll >= pin.inicio - 1;
+        // El bloqueo se suelta en cuanto el botón vuelve a su sitio con la esfera, o si la animación no está avanzando hacia
+        // ahí (se comprueba en cada cuadro: nunca puede quedar bloqueado sin una caída en curso).
+        if (bloqueado && (caidaLibre.time() >= liberaEn || caidaLibre.reversed() || caidaLibre.paused())) soltar();
+        const centroPin = (pin.inicio + pin.fin) / 2;
+        let ir = -1; // a dónde llevar el scroll en este cuadro (-1 = no tocarlo)
+        if (!cayendo && suelta && scroll >= pin.inicio - 1) {
+          if (lista) {
+            cayendo = true;
+            // (play antes de saltar al final: si venía deshaciéndose, seguiría yendo hacia atrás).
+            caidaLibre.play();
+            if (enTramo || delUsuario) {
+              // Scroll retenido en el tramo fijo hasta que el botón vuelva a su sitio.
+              bloqueado = caidaLibre.time() < liberaEn;
+            } else {
+              // La página pasó de largo sin gesto del usuario (un enlace del menú): la esfera aparece
+              // posada, sin animación ni bloqueo.
+              caidaLibre.progress(1);
+            }
+          }
+          // Si las luces aún no terminaron de reunirse, la página espera en el tramo fijo y cae al terminar.
+          // (Como mucho `esperaMaxima`: pase lo que pase, la página no queda retenida más que eso.)
+          if (lista) esperaDesde = 0;
+          else if (!esperaDesde) esperaDesde = performance.now();
+          const agotada = esperaDesde > 0 && performance.now() - esperaDesde > AJUSTES.esperaMaxima;
+          if (delUsuario && !agotada && scroll > centroPin) ir = centroPin;
+        } else if (cayendo && (!suelta || !lista || scroll < pin.inicio - vhc * 0.06)) {
+          if (bloqueado) {
+            // Durante la caída no se sale del tramo fijo (tampoco hacia arriba, por inercia).
+            ir = pin.inicio;
+          } else {
+            cayendo = false;
+            caidaLibre.reverse();
+          }
+        }
+        // Mientras dura el bloqueo, el scroll se mantiene en el centro del tramo fijo, venga de donde
+        // venga el movimiento (rueda, toque, teclas, inercia o la barra). Un gesto que ya estaba en marcha
+        // no se puede cancelar y sigue empujando; devolverlo al centro en cada cuadro no se ve (dentro
+        // del tramo la sección no se mueve) y lo mantiene lejos de los bordes, donde la sección se
+        // soltaría un cuadro y se notaría un tirón.
+        if (bloqueado && Math.abs(scroll - centroPin) > 2) ir = centroPin;
+        // Ya posada, el tramo fijo no retiene al usuario: se cruza de un salto (no se nota, porque la
+        // sección está quieta) hacia donde vaya, para que no tenga que "gastar" scroll sin que pase nada.
+        if (!bloqueado && cayendo && caida.t >= 1 && delUsuario && scroll > pin.inicio + 1 && scroll < pin.fin - 1) {
+          ir = scroll < estado.scroll ? pin.inicio : pin.fin - 1;
+        }
+        if (ir >= 0 && Math.abs(ir - scroll) > 0.5) window.scrollTo({ top: ir, behavior: 'instant' });
+
+        const partida = Math.max(baseY - scroll, vhc * AJUSTES.caidaInicio);
+        const seccionY = pin.natural + Math.min(pin.fin - pin.inicio, Math.max(0, scroll - pin.inicio)) - scroll;
+        const destino = seccionY + pin.boton;
+        const libre = suelta && scroll <= pin.fin;
+        enY = libre || caida.t > 0 ? partida + caida.t * (destino - partida) - caida.bote : baseY - scroll;
+        // La capa se fija a la pantalla mientras la esfera acompaña o la sección está fija (ver arriba).
+        fijaClientes = libre && (scroll >= pin.inicio || baseY - scroll <= vhc * AJUSTES.caidaInicio);
+        const corrido = caida.salva - caida.vuelta;
+        botonCaida.style.setProperty('--hilo-salva-x', `${(salvaX * corrido).toFixed(2)}px`);
+        // Al volver el botón a su sitio, la esfera va con él.
+        conBoton = -salvaX * caida.vuelta;
+        const posada = caida.t >= 1 ? 'on' : 'off';
+        if (botonCaida.dataset.hiloEstado !== posada) botonCaida.dataset.hiloEstado = posada;
+      }
+      estado.scroll = scroll;
+      const fija = fijada || fijaClientes;
+      if ((svg!.dataset.fijo === 'si') !== fija) svg!.dataset.fijo = fija ? 'si' : 'no';
+      const enPantalla = fija ? scroll : 0;
+      capaFragmentos!.setAttribute('transform', `translate(${corrX} ${corrY - enPantalla}) scale(${escalaZoom})`);
+      // El botón "Cotizar" queda por encima del brillo de la esfera: mientras está cerca, la esfera se
+      // recorta con la forma del botón (todo el plano menos su rectángulo de esquinas redondeadas).
+      if (recorte && trazoRecorte && botonCaida) {
+        if (caida.t > 0.4) {
+          const r = botonCaida.getBoundingClientRect();
+          const o = svg!.getBoundingClientRect();
+          const x = r.left - o.left;
+          const y = r.top - o.top;
+          const k = Math.min(parseFloat(getComputedStyle(botonCaida).borderTopLeftRadius) || 0, r.height / 2);
+          trazoRecorte.setAttribute(
+            'd',
+            `M-99999 -99999H99999V99999H-99999Z` +
+              `M${x + k} ${y}h${r.width - 2 * k}a${k} ${k} 0 0 1 ${k} ${k}v${r.height - 2 * k}a${k} ${k} 0 0 1 ${-k} ${k}` +
+              `h${-(r.width - 2 * k)}a${k} ${k} 0 0 1 ${-k} ${-k}v${-(r.height - 2 * k)}a${k} ${k} 0 0 1 ${k} ${-k}Z`,
+          );
+          if (!recorte.hasAttribute('clip-path')) recorte.setAttribute('clip-path', 'url(#hilo-sin-boton)');
+        } else if (recorte.hasAttribute('clip-path')) {
+          recorte.removeAttribute('clip-path');
+        }
+      }
+      // Velocidad de la caída: lo que la esfera se mueve en pantalla mientras cae (la sección está quieta).
+      const velocidadCaida = caida.t > 0 && caida.t < 1 ? enY - estado.caida : 0;
+      estado.caida = enY;
       chispa!.setAttribute(
         'transform',
-        `translate(${escalaZoom * lugar.x + corrX} ${escalaZoom * lugar.y + corrY + fijo - enPantalla}) scale(${escalaZoom})`,
+        `translate(${escalaZoom * lugar.x + corrX + conBoton} ${enY + scroll - enPantalla}) scale(${escalaZoom})`,
       );
       svg!.dataset.tono = esOscuro(p) ? 'oscuro' : 'claro';
       // Rebote: cerca del punto de contacto la esfera se aplasta. Desde que lo toca, "Conoce más" queda
       // en hover (se apaga solo si el usuario sube y la esfera vuelve a antes del rebote).
       const alRebote = Math.abs(L - largoRebote);
-      const sentada = alRebote < AJUSTES.aplastado;
+      // También se aplasta un instante al tocar el botón "Cotizar" al final de la caída.
+      const tiempoCaida = caidaLibre ? caidaLibre.time() : 0;
+      const golpe = cayendo && tiempoCaida >= AJUSTES.caidaDuracion && tiempoCaida < AJUSTES.caidaDuracion + 0.09;
+      const sentada = alRebote < AJUSTES.aplastado || golpe;
       svg!.dataset.sentado = sentada ? 'si' : 'no';
       const hover = L >= largoRebote - AJUSTES.aplastado ? 'si' : 'no';
       if (enlace.dataset.hiloRebote !== hover) enlace.dataset.hiloRebote = hover;
@@ -878,8 +1077,17 @@ async function iniciar() {
 
       // Rabito: solo aparece en movimiento, crece con la velocidad y apunta al lado contrario del avance.
       // Quieta (o durante la fusión) se recoge conservando su última dirección.
-      const fuerzaCola = progreso < 1 || sentada ? 0 : Math.min(1, Math.max(0, (estado.velocidad - 0.3) / 1.5));
-      if (fuerzaCola > 0) {
+      // En la caída libre apunta hacia arriba (o hacia abajo si la esfera vuelve a subir).
+      const enCaida = Math.abs(velocidadCaida) > 0.5;
+      const fuerzaCola = enCaida
+        ? Math.min(1, Math.abs(velocidadCaida) / 7)
+        : progreso < 1 || sentada
+          ? 0
+          : Math.min(1, Math.max(0, (estado.velocidad - 0.3) / 1.5));
+      if (enCaida) {
+        const diferencia = (((((velocidadCaida > 0 ? 180 : 0) - estado.cola) % 360) + 540) % 360) - 180;
+        estado.cola += diferencia * (estado.colaVisible < 0.05 ? 1 : 0.3);
+      } else if (fuerzaCola > 0) {
         const q = ruta.getPointAtLength(Math.max(0, Math.min(total, L + estado.sentido * 12)));
         const objetivoCola = (Math.atan2(-(q.y - p.y), -(q.x - p.x)) * 180) / Math.PI - 90;
         const diferencia = ((((objetivoCola - estado.cola) % 360) + 540) % 360) - 180;
