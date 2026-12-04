@@ -358,6 +358,11 @@ const hilos = (hilosSvg.match(/<path class="hilo"[^>]*\/>/g) ?? []).join('');
       const cabeza = { x: Number(luz.punto.getAttribute('cx') ?? 0), y: Number(luz.punto.getAttribute('cy') ?? 0) };
       const puntos = [cabeza];
       for (const t of luz.tramos) {
+        // Una luz que todavía no salió no tiene hilo asignado: medir una ruta vacía lanza un error.
+        if (!t.getAttribute('d')) {
+          puntos.push({ ...cabeza });
+          continue;
+        }
         const total = t.getTotalLength();
         const tramo = parseFloat(t.getAttribute('stroke-dasharray') ?? '0') || 0;
         const inicio = -parseFloat(t.getAttribute('stroke-dashoffset') ?? '0') || 0;

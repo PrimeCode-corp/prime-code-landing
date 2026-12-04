@@ -271,7 +271,6 @@
   --animate-hilo-pulso: hiloPulso 0.9s ease-out both;
   --animate-hilo-flota: hiloFlota 5.2s ease-in-out infinite;
   --animate-hilo-respira: hiloRespira 2.6s ease-in-out infinite alternate;
-  --animate-hilo-parpadeo: hiloParpadeo 4.6s ease-in-out infinite;
   --animate-hilo-cola: hiloCola 1.8s ease-in-out infinite alternate;
   --animate-hilo-brillo: hiloBrillo 1s ease-out both;
   --animate-hilo-onda: hiloOnda 1.2s ease-out both;
@@ -291,11 +290,6 @@
   @keyframes hiloCola {
     from { transform: rotate(-9deg); }
     to { transform: rotate(9deg); }
-  }
-
-  @keyframes hiloParpadeo {
-    0%, 92%, 100% { transform: scaleY(1); }
-    95% { transform: scaleY(0.1); }
   }
 
   @keyframes hiloPulso {

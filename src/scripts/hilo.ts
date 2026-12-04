@@ -1,4 +1,4 @@
-// "Almita" de la landing: una esfera de luz con ojos que nace en el cabello de la modelo y viaja
+// "Almita" de la landing: una esfera de luz que nace en el cabello de la modelo y viaja
 // por la página con el scroll. Marcado en src/components/ui/HiloRecorrido.astro.
 //
 // Tramo actual (Hero → Nosotros):
@@ -11,15 +11,13 @@
 //   2. Con el Hero todavía fijo, baja por la zona oscura entre el cuello de la modelo y la tarjeta
 //      "Confían en nosotros" y cruza el borde inferior del Hero. Recién entonces la página se desplaza.
 //   3. Entra a Nosotros cruzando por el medio del párrafo.
-//   4. Se "sienta" sobre la línea de "Conoce más" y se queda mirando la tarjeta de al lado.
+//   4. Se "sienta" sobre la línea de "Conoce más".
 //
 // · La ruta es una curva suave por las anclas (data-hilo="…"), medidas en coordenadas del documento
 //   sin transformaciones (offsetTop/offsetLeft). Se recalcula al cambiar el tamaño y al cargar
 //   fuentes e imágenes.
 // · Un timeline con ScrollTrigger (scrub) avanza la esfera: cada punto se alcanza con el scroll en el
 //   que queda a la altura `foco` de la pantalla. Si el usuario sube, la esfera retrocede.
-// · Ojos: mientras viaja miran hacia donde va; si se detiene a mitad de camino, al frente; sentada,
-//   a la tarjeta. Parpadea cada tanto y cada vez que cambia lo que mira.
 // · Solo escritorio (≥ 1024px) por ahora. Con prefers-reduced-motion no se muestra.
 
 // ── Ajustes ─────────────────────────────────────────────────────────────────
@@ -32,24 +30,14 @@ const AJUSTES = {
   scrollMinimo: 0.35, //     px de scroll mínimos por px de recorrido
   cruce: 0.85, //            fracción del tramo de bajada (Hero fijo) en que el fantasma cruza el borde del Hero
   scrub: 1.6, //             inercia: segundos que tarda la esfera en alcanzar al scroll
-  estela: 110, //            largo máximo de la estela (px)
-  estiramiento: 7, //        cuánto se alarga la estela con la velocidad
-  tramosEstela: 12, //       tramos de la estela (más = desvanecido más suave)
-  grosorEstela: 9, //        grosor de la estela junto a la esfera (px); se afina hacia atrás
-  mirada: 3.2, //            cuánto se desplazan los ojos hacia lo que miran (px)
-  giroOjos: 0.12, //         rapidez con que los ojos siguen a su objetivo (0–1 por cuadro)
   giroCola: 0.08, //         rapidez con que el rabito gira al cambiar de dirección (0–1 por cuadro)
   escritorio: 1024, //       desde este ancho se muestra la esfera
   espera: 200, //            ms de espera antes de recalcular tras un cambio de tamaño
 };
-const CLASE_ESTELA =
-  'fill-none stroke-crema transition-[stroke] duration-500 group-data-[tono=claro]/hilo:stroke-vino-claro';
-
 type Punto = { x: number; y: number };
 type Caja = { x: number; y: number; w: number; h: number; r: number; b: number; cx: number; cy: number };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const GRANDE = 1e6;
 
 /** Caja de un elemento en coordenadas del documento, sin transformaciones CSS. */
 function caja(el: Element): Caja {
@@ -120,7 +108,7 @@ function cajaEn(el: Element, raiz: HTMLElement): Caja {
 const mover = (k: Caja, dy: number): Caja => ({ ...k, y: k.y + dy, b: k.b + dy, cy: k.cy + dy });
 
 /**
- * Puntos del tramo Hero → "Conoce más" y lo que mira al llegar. Null si falta alguna ancla.
+ * Puntos del tramo Hero → "Conoce más". Null si falta alguna ancla.
  * `soltado`: posición vertical del Hero en el documento cuando termina la fusión y se suelta.
  */
 function recorrido(soltado: number) {
@@ -131,8 +119,7 @@ function recorrido(soltado: number) {
   const titulo = ancla('hero-titulo');
   const parrafo = ancla('nosotros-parrafo');
   const conoce = ancla('nosotros-conoce');
-  const tarjeta = ancla('nosotros-tarjeta');
-  if (!hero || !retrato || !hiloCabello || !confian || !titulo || !parrafo || !conoce || !tarjeta) return null;
+  if (!hero || !retrato || !hiloCabello || !confian || !titulo || !parrafo || !conoce) return null;
 
   // Lo del Hero se mide relativo a él y se ubica donde queda al soltarse (está fijo durante la fusión).
   const enHero = (el: Element) => mover(cajaEn(el, hero), soltado);
@@ -174,7 +161,6 @@ function recorrido(soltado: number) {
       { x: linea.cx + (xParrafo - linea.cx) * 0.25, y: (p.b + linea.y) / 2 },
       sentada,
     ] as Punto[],
-    mirarAlFinal: caja(tarjeta),
     salidaHero: 2, // índice del punto en el borde inferior del Hero
     reunionEnFoto: enFoto,
   };
@@ -185,12 +171,10 @@ async function iniciar() {
   const capaEstela = svg?.querySelector<SVGGElement>('[data-hilo-estela]');
   const chispa = svg?.querySelector<SVGGElement>('[data-hilo-chispa]');
   const nucleo = svg?.querySelector<SVGGElement>('[data-hilo-nucleo]');
-  const ojos = svg?.querySelector<SVGGElement>('[data-hilo-ojos]');
-  const parpadeo = svg?.querySelector<SVGGElement>('[data-hilo-parpadeo]');
   const rabito = svg?.querySelector<SVGGElement>('[data-hilo-cola]');
   const escenario = document.querySelector<HTMLElement>('[data-hilo-escenario]');
   const escena = document.querySelector<HTMLElement>('[data-hilo-escena]');
-  if (!svg || !capaEstela || !chispa || !nucleo || !ojos || !parpadeo || !rabito || !escenario || !escena) return;
+  if (!svg || !capaEstela || !chispa || !nucleo || !rabito || !escenario || !escena) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
@@ -208,13 +192,6 @@ async function iniciar() {
     ultimaFusion = valor;
     window.dispatchEvent(new CustomEvent('hilo:fusion', { detail: { progreso: valor, punto: reunion } }));
   };
-
-  const parpadear = () =>
-    gsap.fromTo(
-      parpadeo,
-      { scaleY: 1 },
-      { scaleY: 0.1, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.in', svgOrigin: '0 -1', overwrite: true },
-    );
 
   let disparador: { kill(): void } | null = null;
   let timeline: gsap.core.Timeline | null = null;
@@ -322,19 +299,6 @@ async function iniciar() {
     );
     const esOscuro = (p: Punto) => oscuras.some((k) => p.x >= k.x && p.x <= k.r && p.y >= k.y && p.y <= k.b);
 
-    // Estela: tramos sobre la misma ruta, cada uno más tenue y delgado que el anterior.
-    const estela = Array.from({ length: AJUSTES.tramosEstela }, (_, k) => {
-      const t = k / AJUSTES.tramosEstela;
-      const el = document.createElementNS(SVG_NS, 'path');
-      el.setAttribute('d', ruta.getAttribute('d')!);
-      el.setAttribute('class', CLASE_ESTELA);
-      el.setAttribute('stroke-linecap', 'round');
-      el.setAttribute('stroke-width', String(AJUSTES.grosorEstela * (1 - t * 0.8)));
-      el.setAttribute('opacity', String(0.55 * (1 - t) ** 1.5));
-      capaEstela!.append(el);
-      return el;
-    });
-
     // Timeline: fusión y luego la posición de la esfera en la ruta, tramo a tramo.
     const avance = { L: 0 };
     const tl = gsap.timeline({ paused: true });
@@ -349,9 +313,8 @@ async function iniciar() {
     timeline = tl;
     disparador = ScrollTrigger.create({ start: 0, end: duracion, scrub: AJUSTES.scrub, animation: tl });
 
-    // En cada cuadro: posición, estela según la velocidad, color, fusión y mirada.
-    const tarjeta = datos.mirarAlFinal;
-    const estado = { previo: -1, velocidad: 0, sentido: 1, ojoX: 0, ojoY: 0, mira: '', cola: 0, colaVisible: 0 };
+    // En cada cuadro: posición, color, fusión y rabito.
+    const estado = { previo: -1, velocidad: 0, sentido: 1, cola: 0, colaVisible: 0 };
     alCuadro = () => {
       const L = avance.L;
       const delta = estado.previo < 0 ? 0 : L - estado.previo;
@@ -375,39 +338,6 @@ async function iniciar() {
       const formada = progreso >= 1 ? 1 : reunido;
       nucleo!.setAttribute('transform', `scale(${0.15 + 0.85 * formada})`);
       nucleo!.setAttribute('opacity', String(Math.min(1, formada * 2.5)));
-      ojos!.setAttribute('opacity', String(Math.max(0, (formada - 0.8) / 0.2)));
-
-      // Estela: crece con la velocidad; quieta no se dibuja (los extremos redondos dejarían un punto).
-      const cola = progreso < 1 ? 0 : Math.min(AJUSTES.estela, estado.velocidad * AJUSTES.estiramiento);
-      const tramo = cola / AJUSTES.tramosEstela;
-      capaEstela!.setAttribute('opacity', cola < 1.5 ? '0' : '1');
-      if (cola >= 1.5)
-        estela.forEach((el, k) => {
-          const inicio = estado.sentido > 0 ? L - (k + 1) * tramo : L + k * tramo;
-          el.setAttribute('stroke-dasharray', `${tramo} ${GRANDE}`);
-          el.setAttribute('stroke-dashoffset', String(-inicio));
-        });
-
-      // Mirada: hacia donde va, al frente si se detiene, a la tarjeta cuando está sentada.
-      let mx = 0;
-      let my = 0;
-      let mira = 'frente';
-      if (sentada) {
-        mx = tarjeta.cx - p.x;
-        my = tarjeta.cy - p.y;
-        mira = 'tarjeta';
-      } else if (estado.velocidad > 0.4) {
-        const q = ruta.getPointAtLength(Math.max(0, Math.min(total, L + estado.sentido * 12)));
-        mx = q.x - p.x;
-        my = q.y - p.y;
-        mira = estado.sentido > 0 ? 'adelante' : 'atras';
-      }
-      const largoMirada = Math.hypot(mx, my) || 1;
-      const objetivoX = mira === 'frente' ? 0 : (mx / largoMirada) * AJUSTES.mirada;
-      const objetivoY = mira === 'frente' ? 0 : (my / largoMirada) * AJUSTES.mirada;
-      estado.ojoX += (objetivoX - estado.ojoX) * AJUSTES.giroOjos;
-      estado.ojoY += (objetivoY - estado.ojoY) * AJUSTES.giroOjos;
-      ojos!.setAttribute('transform', `translate(${estado.ojoX} ${estado.ojoY})`);
 
       // Rabito: solo aparece en movimiento, crece con la velocidad y apunta al lado contrario del avance.
       // Quieta (o durante la fusión) se recoge conservando su última dirección.
@@ -422,10 +352,6 @@ async function iniciar() {
       const f = estado.colaVisible;
       rabito!.setAttribute('opacity', String(Math.min(1, f * 1.5)));
       rabito!.setAttribute('transform', `rotate(${estado.cola}) scale(${0.6 + 0.4 * f} ${f})`);
-      if (mira !== estado.mira) {
-        if (estado.mira && progreso >= 1) parpadear();
-        estado.mira = mira;
-      }
     };
     gsap.ticker.add(alCuadro);
     alCuadro();
