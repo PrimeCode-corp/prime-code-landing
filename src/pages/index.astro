@@ -44,7 +44,20 @@ const mostrar = {
       <div data-hilo-espacio-fusion aria-hidden="true" class="hidden h-[150vh] in-data-[hilo-fusion=si]:block"></div>
       <div data-hilo-espacio-bajada aria-hidden="true" class="hidden h-[60vh] in-data-[hilo-fusion=si]:block"></div>
     </div>
-    {mostrar.nosotros && <Nosotros />}
+    <!--
+      Escenario de Nosotros: la sección queda fija mientras la esfera cruza el párrafo, rebota en
+      el botón y sigue hasta las tarjetas, donde estalla y la vista se acerca a ellas (src/scripts/hilo.ts).
+      El espaciador solo existe con la esfera activa. overflow-clip (no hidden: rompería sticky) recorta la
+      sección mientras está ampliada.
+    -->
+    {
+      mostrar.nosotros && (
+        <div data-hilo-escenario-nosotros class="overflow-clip">
+          <Nosotros />
+          <div data-hilo-espacio-nosotros aria-hidden="true" class="hidden h-[400vh] in-data-[hilo-fusion=si]:block" />
+        </div>
+      )
+    }
     {mostrar.clientes && <Clientes />}
     {mostrar.soluciones && <Soluciones />}
     {mostrar.servicios && <Servicios />}
