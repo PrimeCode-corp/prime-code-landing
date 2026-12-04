@@ -63,7 +63,7 @@ Textos y comportamiento final según el diseño aprobado. Si el exportado y esta
 
 ## Pendientes y reglas de contenido
 
-- **Datos por confirmar** (en el diseño son de ejemplo): correo (`hola@primecode.pe`), número de WhatsApp, enlaces de Instagram y Facebook. Centralizarlos en un solo archivo de datos (por ejemplo `src/data/contacto.ts`) para cambiarlos en un solo lugar.
+- **Datos de contacto** (confirmados): correo, WhatsApp/teléfono, Instagram y Facebook están en `src/data/contacto.ts`. Usarlos siempre desde ahí, nunca escritos a mano en un componente. El correo `hola@primecode.pe` de los exportados del diseño es de ejemplo: no usarlo.
 - **Testimonios**: el texto y la firma están entre corchetes porque todavía no hay testimonios reales; se piden a cada cliente al cierre del proyecto. **Nunca publicar un testimonio inventado ni atribuirle frases a un cliente real.** Mientras no haya, la sección puede ocultarse con una bandera.
 - **Retratos** del Hero y de Testimonios: son imágenes de referencia de la plantilla, recoloreadas. Se reemplazan por fotos propias, idealmente recortadas sin fondo.
 - No inventar cifras, clientes ni logros. El único dato numérico aprobado es "4+ años de experiencia".
@@ -78,7 +78,9 @@ Landing de Prime Code S.A.C. (sitio en español, `lang="es"`). Astro 7 + Tailwin
 - `npx astro dev --background` — servidor de desarrollo en `localhost:4321` (ver «Servidor de desarrollo» al final de este archivo para `stop`/`status`/`logs`; si el servidor lo abrió el usuario en su terminal, `logs` no está disponible).
 - `npm run build` — build a `dist/`; es la forma de comprobar que todo compila.
 - `npx astro check` — chequeo de tipos (tsconfig `astro/tsconfigs/strict`).
-- No hay tests ni linter configurados.
+- `npm run check` — chequeo de tipos (`astro check`).
+- `npm run format` / `npm run format:check` — Prettier con los plugins de Astro y Tailwind (ordena las clases).
+- No hay tests configurados.
 
 ## Arquitectura
 

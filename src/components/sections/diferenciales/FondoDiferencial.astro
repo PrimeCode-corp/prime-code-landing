@@ -44,14 +44,21 @@ const squares = [
   {kind === 'calendar' && (
     <div class="absolute inset-x-[12%] top-[14%] grid grid-cols-5 gap-[calc(var(--u)*0.45)]">
       {Array.from({ length: 20 }, (_, index) => (
-        <span class:list={[
-          'block aspect-square rounded-sm',
-          index < 13
-            ? 'bg-vino-claro/45'
-            : index === 13
-              ? 'bg-celeste ring-4 ring-celeste/20 shadow-[0_0_14px] shadow-celeste/60'
-              : 'bg-crema/8',
-        ]}></span>
+        <span
+          data-hilo={index === 13 ? 'diferenciales-calendario' : undefined}
+          class:list={[
+            'block aspect-square rounded-sm',
+            index < 13
+              ? 'bg-vino-claro/45'
+              : index === 13
+                ? 'group/cal relative bg-celeste ring-4 ring-celeste/20 shadow-[0_0_14px] shadow-celeste/60'
+                : 'bg-crema/8',
+          ]}
+        >
+          {index === 13 && (
+            <span class="absolute -inset-[3px] rounded-sm bg-celeste opacity-0 blur-[6px] group-data-[hilo-estado=on]/cal:animate-hilo-brillo"></span>
+          )}
+        </span>
       ))}
     </div>
   )}
@@ -73,7 +80,9 @@ const squares = [
       {squares.map((square) => (
         <span class:list={['absolute box-border rounded border', square.geometry, square.border]}></span>
       ))}
-      <span class="absolute -top-[calc(var(--u)*0.5)] -left-[calc(var(--u)*0.5)] size-[calc(var(--u)*1)] rounded-sm bg-rojo-ascii"></span>
+      <span data-hilo="diferenciales-radar" class="group/radar absolute -top-[calc(var(--u)*0.5)] -left-[calc(var(--u)*0.5)] size-[calc(var(--u)*1)] rounded-sm bg-rojo-ascii">
+        <span class="absolute inset-0 rounded-sm border border-rojo-ascii opacity-0 group-data-[hilo-estado=on]/radar:animate-hilo-onda"></span>
+      </span>
     </div>
   )}
 

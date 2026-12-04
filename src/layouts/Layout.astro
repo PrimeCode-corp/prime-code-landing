@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import RevealOnScroll from '../components/ui/RevealOnScroll.astro';
 
 interface Props {
   title?: string;
@@ -24,5 +25,6 @@ const {
   </head>
   <body class="bg-crema text-cacao">
     <slot />
+    <RevealOnScroll />
   </body>
 </html>

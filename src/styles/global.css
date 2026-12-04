@@ -267,6 +267,53 @@
     to { transform: scaleX(1); }
   }
 
+  /* Almita que recorre la landing (src/scripts/hilo.ts): su vaivén y los pulsos de cada sección a su paso. */
+  --animate-hilo-pulso: hiloPulso 0.9s ease-out both;
+  --animate-hilo-flota: hiloFlota 5.2s ease-in-out infinite;
+  --animate-hilo-respira: hiloRespira 2.6s ease-in-out infinite alternate;
+  --animate-hilo-parpadeo: hiloParpadeo 4.6s ease-in-out infinite;
+  --animate-hilo-cola: hiloCola 1.8s ease-in-out infinite alternate;
+  --animate-hilo-brillo: hiloBrillo 1s ease-out both;
+  --animate-hilo-onda: hiloOnda 1.2s ease-out both;
+
+  @keyframes hiloFlota {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(3px, -4px); }
+    50% { transform: translate(-2px, -6px); }
+    75% { transform: translate(-4px, -1px); }
+  }
+
+  @keyframes hiloRespira {
+    from { transform: scale(0.94); }
+    to { transform: scale(1.06); }
+  }
+
+  @keyframes hiloCola {
+    from { transform: rotate(-9deg); }
+    to { transform: rotate(9deg); }
+  }
+
+  @keyframes hiloParpadeo {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+  }
+
+  @keyframes hiloPulso {
+    from { transform: scale(1); opacity: 0.9; }
+    to { transform: scale(1.12, 1.35); opacity: 0; }
+  }
+
+  @keyframes hiloBrillo {
+    0% { opacity: 0; }
+    30% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes hiloOnda {
+    from { transform: scale(1); opacity: 0.9; }
+    to { transform: scale(5); opacity: 0; }
+  }
+
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -317,6 +364,12 @@
     --maxw: 1440px;
     --frame: min(100%, var(--maxw));
     --u: min(1vw, 1.545vh, calc(var(--maxw) / 100));
+  }
+
+  /* Transición al navegar por anclas (menú, Cotizar, Footer): la página se desliza hasta la sección.
+     Con prefers-reduced-motion la regla de abajo la vuelve instantánea. */
+  html {
+    scroll-behavior: smooth;
   }
 
   body {

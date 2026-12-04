@@ -11,15 +11,20 @@ const columnas = [
   { titulo: 'Redes', delay: 'animate-delay-360', links: redes },
 ];
 
+// Los enlaces externos (redes, WhatsApp) se abren en otra pestaña para no perder la página.
+const externo = (href: string) =>
+  href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+
 const linkClass =
   'rounded-sm transition-colors hover:text-celeste focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste';
 const tituloClass =
   'mb-[calc(var(--u)*1.4)] font-display text-[max(18px,calc(var(--u)*1.67))] leading-none font-semibold uppercase';
 ---
 
-<footer id="footer" class="section-frame bg-cacao-950 pb-[calc(var(--u)*2.6)] text-crema">
+<footer id="footer" data-reveal data-hilo-oscuro class="section-frame bg-cacao-950 pb-[calc(var(--u)*2.6)] text-crema">
   <span
     aria-hidden="true"
+    data-hilo="footer-linea"
     class="block h-px origin-left animate-footer-draw bg-crema/35 animate-delay-50"></span>
 
   <div class="flex flex-wrap gap-[calc(var(--u)*3)] pt-[calc(var(--u)*5.2)] pb-[calc(var(--u)*4.6)]">
@@ -30,7 +35,7 @@ const tituloClass =
           <ul class="text-[max(14px,calc(var(--u)*1.04))] leading-[2.1] font-light">
             {col.links.map((link) => (
               <li>
-                <a href={link.href} class={linkClass}>
+                <a href={link.href} {...externo(link.href)} class={linkClass}>
                   {link.nombre}
                 </a>
               </li>
@@ -43,12 +48,24 @@ const tituloClass =
     <div class="flex min-w-[220px] flex-[1.3_1_0] animate-footer-fade flex-col items-end animate-delay-440">
       <div class="flex flex-col items-start">
         <h2 class={tituloClass}>Hablemos de tu proyecto</h2>
-        <a
-          href={agendaHref}
-          class="inline-flex h-[max(46px,calc(var(--u)*3.6))] items-center rounded bg-celeste px-[calc(var(--u)*1.8)] font-display text-[max(15px,calc(var(--u)*1.25))] font-semibold tracking-[0.02em] text-cacao uppercase shadow-offset transition-[translate,box-shadow] duration-200 ease-in-out hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-offset-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste"
-        >
-          Agenda una reunión
-        </a>
+        <!--
+          La sombra desplazada es una capa (no box-shadow) para que el hilo de la landing la "dibuje".
+          Sin JavaScript o con movimiento reducido queda en su lugar (4px); al pasar el cursor el botón
+          sube 2px y la sombra queda a 6px, igual que shadow-offset-hover.
+        -->
+        <span data-hilo="footer-boton" class="group/sombra relative isolate inline-flex">
+          <span
+            aria-hidden="true"
+            class="absolute inset-0 -z-1 translate-x-1 translate-y-1 rounded bg-vino-claro transition-[translate] duration-700 ease-brand group-data-[hilo-estado=off]/sombra:translate-0"
+          ></span>
+          <a
+            href={agendaHref}
+            {...externo(agendaHref)}
+            class="inline-flex h-[max(46px,calc(var(--u)*3.6))] items-center rounded bg-celeste px-[calc(var(--u)*1.8)] font-display text-[max(15px,calc(var(--u)*1.25))] font-semibold tracking-[0.02em] text-cacao uppercase transition-[translate] duration-200 ease-in-out hover:-translate-x-[2px] hover:-translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste"
+          >
+            Agenda una reunión
+          </a>
+        </span>
         <a
           href={`mailto:${correo}`}
           class:list={[

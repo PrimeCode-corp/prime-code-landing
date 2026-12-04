@@ -1,11 +1,17 @@
 ---
 import { Image } from 'astro:assets';
-// Retrato provisional: reemplazar este archivo por una foto propia recortada sin fondo.
-import heroPortrait from '../../assets/hero-portrait.webp';
+// Retrato de la modelo de Prime Code (foto propia, recortada sin fondo, uso autorizado).
+import heroPortrait from '../../assets/hero-modelo.png';
+// Hilos de cabello por donde corren las luces (11 rutas en coordenadas de la foto, viewBox 1252 × 1440).
+// Se copian tal cual al SVG de superposición; para cambiarlas, editar solo ese archivo.
+import hilosSvg from '../../assets/hilos-cabello.svg?raw';
+
+const hilos = (hilosSvg.match(/<path class="hilo"[^>]*\/>/g) ?? []).join('');
 ---
 
 <section
   id="inicio"
+  data-hilo-oscuro
   aria-labelledby="hero-title"
   class="section-frame screen-section relative isolate flex flex-col overflow-hidden bg-[linear-gradient(90deg,var(--color-vino-700)_0%,#33181d_45%,#181012_100%)] pt-[calc(var(--u)*3.35+max(26px,calc(var(--u)*2.2)))] pb-[calc(var(--u)*3.4)] text-crema"
 >
@@ -14,18 +20,59 @@ import heroPortrait from '../../assets/hero-portrait.webp';
     class="pointer-events-none absolute top-[calc(var(--u)*6)] left-[calc((100%-var(--frame))/2-var(--u)*14)] z-0 size-[calc(var(--u)*54)] rounded-[50%] bg-vino opacity-55 blur-[130px]"
   ></div>
 
-  <Image
-    src={heroPortrait}
-    alt="Retrato iluminado con luces de neón."
-    format="webp"
-    quality={100}
-    loading="eager"
-    fetchpriority="high"
-    class="pointer-events-none absolute bottom-0 left-[calc(50%-var(--frame)*0.045-var(--u)*24.3)] z-1 h-auto max-h-full w-[calc(var(--u)*48.61)] object-contain object-bottom animate-hero-portrait animate-delay-200"
-  />
+  <!--
+    El contenedor lleva la animación de entrada (su keyframe termina en filter: none),
+    así que cualquier filtro de la imagen (sombra, aro de luz) va en la <Image>.
+  -->
+  <div
+    data-hilo="hero-retrato"
+    class="pointer-events-none absolute bottom-0 left-[calc(50%-var(--frame)*0.045-var(--u)*28.5)] z-1 w-[calc(var(--u)*57)] animate-hero-portrait animate-delay-200"
+  >
+    <Image
+      src={heroPortrait}
+      alt="Modelo de Prime Code iluminada con luces de neón."
+      widths={[480, 720, 1080, 1440]}
+      sizes="min(57vw, 88.1vh, 821px)"
+      format="webp"
+      quality={85}
+      loading="eager"
+      fetchpriority="high"
+      class="block h-auto w-full"
+    />
+
+    <!--
+      Luces que recorren el cabello. Mismo viewBox que hilos-cabello.svg y encuadre "xMidYMin meet":
+      escala con el ancho de la foto y alineado arriba, así las rutas quedan sobre el pelo en cualquier tamaño.
+      Las luces (un punto con una estela que se desvanece) las crea el script; con prefers-reduced-motion no se crea ninguna.
+      Color de las luces: --hilo-color (crema con un 35 % de rojo); subir el % de rojo-ascii las hace más rojizas.
+    -->
+    <svg
+      data-hilos
+      viewBox="0 0 1252 1440"
+      preserveAspectRatio="xMidYMin meet"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 size-full overflow-visible mix-blend-screen [--hilo-color:color-mix(in_srgb,var(--color-crema)_65%,var(--color-rojo-ascii))]"
+    >
+      <defs>
+        <!-- Halo: el punto y su estela desenfocados y teñidos de rojo, debajo de la versión nítida. -->
+        <filter id="hilo-halo" filterUnits="userSpaceOnUse" x="-40" y="-40" width="1332" height="1520" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="desenfoque"></feGaussianBlur>
+          <feFlood class="[flood-color:var(--color-rojo-ascii)]" result="tinte"></feFlood>
+          <feComposite in="tinte" in2="desenfoque" operator="in" result="halo"></feComposite>
+          <feMerge>
+            <feMergeNode in="halo"></feMergeNode>
+            <feMergeNode in="halo"></feMergeNode>
+            <feMergeNode in="SourceGraphic"></feMergeNode>
+          </feMerge>
+        </filter>
+      </defs>
+      <g class="fill-none stroke-none" set:html={hilos} />
+      <g data-luces></g>
+    </svg>
+  </div>
 
   <div class="flex flex-1 items-start justify-between gap-10 pt-[calc(var(--u)*9.1)]">
-    <div class="relative z-3 min-w-[280px] flex-[0_1_calc(var(--u)*25)] animate-hero-from-left animate-delay-900">
+    <div class="relative z-3 min-w-[280px] flex-[0_1_calc(var(--u)*25)] animate-hero-from-left animate-delay-600">
       <h1
         id="hero-title"
         class="m-0 font-display text-[max(34px,calc(var(--u)*3.4))] leading-[0.95] font-semibold tracking-[0.01em] uppercase"
@@ -55,7 +102,7 @@ import heroPortrait from '../../assets/hero-portrait.webp';
     </div>
 
     <div class="relative z-3 flex min-w-[280px] flex-[0_1_calc(var(--u)*38)] flex-col items-end">
-      <p class="m-0 bg-linear-to-r/srgb from-vino-claro/25 from-0% via-vino-claro/75 via-16% to-crema to-35% bg-clip-text text-right font-display text-[max(36px,calc(var(--u)*6.6))] leading-[0.92] font-semibold text-transparent uppercase animate-hero-from-right animate-delay-900">
+      <p data-hilo="hero-titulo" class="m-0 bg-linear-to-r/srgb from-vino-claro/25 from-0% via-vino-claro/75 via-16% to-crema to-35% bg-clip-text text-right font-display text-[max(36px,calc(var(--u)*6.6))] leading-[0.92] font-semibold text-transparent uppercase animate-hero-from-right animate-delay-600">
         Sistemas<br />hechos<br />a medida
       </p>
       <p class="mt-[calc(var(--u)*2.4)] w-[max(240px,calc(var(--u)*15.7))] text-[max(14px,calc(var(--u)*0.93))] leading-normal font-light animate-hero-fade animate-delay-1200">
@@ -65,7 +112,7 @@ import heroPortrait from '../../assets/hero-portrait.webp';
   </div>
 
   <!-- Posición respecto al frame y z-0 para que el retrato tape la tarjeta de vidrio. -->
-  <div class="absolute bottom-[calc(var(--u)*3.4)] left-[calc((100%-var(--frame))/2+var(--u)*5.07+max(145px,calc(var(--u)*12.3)))] z-0 flex aspect-241/254 w-[max(145px,calc(var(--u)*12.3))] flex-col justify-end rounded border border-crema/22 bg-crema/6 p-[max(14px,calc(var(--u)*1.22))] backdrop-blur-[24px] animate-hero-rise animate-delay-1450">
+  <div class="absolute bottom-[calc(var(--u)*3.4)] left-[calc((100%-var(--frame))/2+var(--u)*5.07+max(145px,calc(var(--u)*12.3)))] z-0 flex aspect-241/254 w-[max(145px,calc(var(--u)*12.3))] flex-col justify-end rounded border border-crema/22 bg-crema/6 p-[max(14px,calc(var(--u)*1.22))] backdrop-blur-[24px] animate-hero-rise animate-delay-1150">
     <div>
       <p class="relative top-[calc(var(--u)*0.18)] m-0 font-display text-[max(27px,calc(var(--u)*2.73))] leading-[max(32px,calc(var(--u)*3.25))] font-semibold whitespace-nowrap uppercase">Orden</p>
       <p class="mt-[calc(var(--u)*0.55)] text-[max(12px,calc(var(--u)*0.92))] leading-[1.3]">Marca personal</p>
@@ -73,7 +120,7 @@ import heroPortrait from '../../assets/hero-portrait.webp';
   </div>
 
   <div class="mt-8 flex items-end justify-between gap-6">
-    <div class="relative z-3 flex aspect-241/254 w-[max(145px,calc(var(--u)*12.3))] shrink-0 flex-col justify-between rounded bg-crema p-[max(14px,calc(var(--u)*1.22))] text-cacao animate-hero-rise animate-delay-1350">
+    <div class="relative z-3 flex aspect-241/254 w-[max(145px,calc(var(--u)*12.3))] shrink-0 flex-col justify-between rounded bg-crema p-[max(14px,calc(var(--u)*1.22))] text-cacao animate-hero-rise animate-delay-1050">
       <svg
         width="28"
         height="24"
@@ -90,7 +137,7 @@ import heroPortrait from '../../assets/hero-portrait.webp';
       </div>
     </div>
 
-    <div class="relative z-3 flex h-[max(64px,calc(var(--u)*6.25))] items-center gap-[calc(var(--u)*1.16)] rounded border border-crema/28 bg-crema/4 pr-[calc(var(--u)*1.27)] pl-[calc(var(--u)*1.39)] backdrop-blur-[20px] animate-hero-rise animate-delay-1550">
+    <div data-hilo="hero-confian" class="relative z-3 flex h-[max(64px,calc(var(--u)*6.25))] items-center gap-[calc(var(--u)*1.16)] rounded border border-crema/28 bg-crema/4 pr-[calc(var(--u)*1.27)] pl-[calc(var(--u)*1.39)] backdrop-blur-[20px] animate-hero-rise animate-delay-1250">
       <span class="text-[max(14px,calc(var(--u)*1.16))] whitespace-nowrap">Confían en nosotros</span>
       <span class="flex items-center">
         <span title="Conaea" class="relative z-1 flex size-[max(36px,calc(var(--u)*3.1))] items-center justify-start rounded bg-vino pl-[max(5px,calc(var(--u)*0.45))] font-mono text-[max(11px,calc(var(--u)*0.87))] font-medium shadow-[0_0_0_2px_#2c171b]">CN</span>
@@ -109,3 +156,333 @@ import heroPortrait from '../../assets/hero-portrait.webp';
     </div>
   </div>
 </section>
+
+<script>
+  // GSAP se importa de forma estática para que el navegador lo descargue desde el inicio, en paralelo
+  // con la página, y las luces no esperen a que termine de cargar lo demás.
+  import { gsap } from 'gsap';
+
+  // Puntos de luz con estela que recorren los mechones del retrato (GSAP).
+  // Cada luz es un grupo: el punto (<circle>) y una estela de tramos cortos sobre el mismo hilo
+  // (stroke-dasharray), cada uno más tenue y delgado que el anterior.
+  // Relevos: hay `luces` turnos y cada uno siempre tiene una luz en camino. Cuando la luz de un turno
+  // empieza a desvanecerse, otra luz libre arranca de inmediato en otro hilo, así nunca hay menos de
+  // `luces` visibles a la vez (se usan el doble de luces para cubrir los cruces).
+  // ── Ajustes ──────────────────────────────────────────────────────────────
+  const AJUSTES = {
+    luces: 7, //            mínimo de luces visibles a la vez (turnos de relevo)
+    radio: 1.8, //          radio del punto, en unidades de la foto (1252 de ancho)
+    estela: 90, //          largo de la estela, en las mismas unidades; en hilos cortos se acorta
+    tramos: 8, //           tramos de la estela (más tramos = desvanecido más suave)
+    duracion: [1.6, 2.6], // segundos que tarda una luz en recorrer su hilo
+    relevo: 0.7, //         fracción del recorrido en que sale la luz de relevo (cuando empieza a apagarse)
+    giro: 0.25, //          fracción del viaje de cada luz en que gira hacia el punto de reunión
+    primera: 0.5, //        fracción de la fusión en que llega la primera luz (la esfera empieza a crecer)
+    llegada: 0.95, //       fracción de la fusión en que llega la última (la esfera termina de formarse)
+    retraso: 0.18, //       retraso máximo de salida de cada luz (fracción de la fusión)
+    balanceo: [12, 40], //  amplitud del balanceo lateral, en unidades de la foto
+    ondas: [1, 2.6], //     cuántas ondas hace cada luz en su camino
+    inicio: 0, //           segundos antes de la primera luz (a la par de la entrada del retrato)
+    escalonado: 0.6, //     las luces arrancan repartidas al azar en este lapso tras `inicio`
+    // Color: variable --hilo-color en el <svg> del Hero (crema con 35 % de rojo); el halo es el rojo
+    // del <feFlood> en ese mismo SVG.
+  };
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const azar = ([min, max]: number[]) => min + Math.random() * (max - min);
+
+  interface Luz {
+    grupo: SVGGElement;
+    punto: SVGCircleElement;
+    tramos: SVGPathElement[];
+  }
+
+  function initHilos() {
+    const hero = document.getElementById('inicio');
+    const svg = hero?.querySelector<SVGSVGElement>('[data-hilos]');
+    const capa = svg?.querySelector<SVGGElement>('[data-luces]');
+    const hilos = svg ? [...svg.querySelectorAll<SVGPathElement>('.hilo')] : [];
+    if (!hero || !svg || !capa || hilos.length === 0) return;
+
+    // Con movimiento reducido no se crea ninguna luz.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+
+    // La mitad de los hilos se recorre de la raíz a la punta y la otra mitad al revés (al azar).
+    const alReves = new Map(hilos.map((hilo, i) => [hilo, (i + Math.floor(Math.random() * 2)) % 2 === 0]));
+    const ocupados = new Set<SVGPathElement>();
+    // Animación en curso de cada luz (recorrido o espera), para pausarlas todas juntas.
+    const actual = new Map<Luz, gsap.core.Animation>();
+    let pausado = false;
+    // Luces en fusión con la chispa del hilo de la landing (ver más abajo); null fuera de la fusión.
+    let fusion:
+      | {
+          luz: Luz;
+          x: number;
+          y: number;
+          opacidad: number;
+          guardado: (string | null)[][];
+          // Estado al empezar la fusión, para devolver la luz a su recorrido al volver arriba.
+          original: { x: number; y: number; opacidad: number };
+          // Puntos de la estela sobre el mechón (desde la cabeza hacia atrás), para el giro gradual.
+          curva: { x: number; y: number }[];
+          // Trayectoria propia: balanceo lateral y retraso de salida, al azar.
+          amplitud: number;
+          ondas: number;
+          fase: number;
+          retraso: number;
+          llegada: number;
+        }[]
+      | null = null;
+    const ATRIBUTOS_TRAMO = ['d', 'stroke-dasharray', 'stroke-dashoffset'];
+
+    const seguir = (luz: Luz, anim: gsap.core.Animation) => {
+      actual.set(luz, anim);
+      if (pausado || fusion) anim.pause();
+    };
+
+    function crearLuz(): Luz {
+      const grupo = document.createElementNS(SVG_NS, 'g');
+      grupo.setAttribute('filter', 'url(#hilo-halo)');
+      gsap.set(grupo, { opacity: 0 });
+
+      // Estela: el tramo 0 va pegado al punto; los siguientes, más atrás, más tenues y más delgados.
+      const tramos = Array.from({ length: AJUSTES.tramos }, (_, k) => {
+        const t = k / AJUSTES.tramos;
+        const tramo = document.createElementNS(SVG_NS, 'path');
+        tramo.setAttribute('class', 'fill-none stroke-(--hilo-color)');
+        tramo.setAttribute('stroke-width', String(AJUSTES.radio * 1.6 * (1 - t * 0.75)));
+        tramo.setAttribute('stroke-linecap', 'round');
+        tramo.setAttribute('opacity', String(0.85 * (1 - t) ** 1.6));
+        return tramo;
+      });
+      const punto = document.createElementNS(SVG_NS, 'circle');
+      punto.setAttribute('r', String(AJUSTES.radio));
+      punto.setAttribute('class', 'fill-(--hilo-color)');
+
+      grupo.append(...[...tramos].reverse(), punto);
+      capa!.append(grupo);
+      return { grupo, punto, tramos };
+    }
+
+    function recorrer(luz: Luz) {
+      const libres = hilos.filter((hilo) => !ocupados.has(hilo));
+      const hilo = libres[Math.floor(Math.random() * libres.length)] ?? hilos[0];
+      ocupados.add(hilo);
+
+      const total = hilo.getTotalLength();
+      const reves = alReves.get(hilo);
+      const tramo = Math.min(AJUSTES.estela, total * 0.5) / AJUSTES.tramos;
+      const d = hilo.getAttribute('d') ?? '';
+      luz.tramos.forEach((t) => {
+        t.setAttribute('d', d);
+        t.setAttribute('stroke-dasharray', `${tramo} ${total + AJUSTES.estela * 2}`);
+      });
+
+      // Coloca el punto en la posición `s` del hilo y cada tramo de la estela detrás de él.
+      const pintar = (s: number) => {
+        const p = hilo.getPointAtLength(Math.max(0, Math.min(total, s)));
+        luz.punto.setAttribute('cx', String(p.x));
+        luz.punto.setAttribute('cy', String(p.y));
+        luz.tramos.forEach((t, k) => {
+          // Un trazo de largo `tramo` que empieza en `inicio`: dashoffset = -inicio.
+          const inicioTramo = reves ? s + k * tramo : s - (k + 1) * tramo;
+          t.setAttribute('stroke-dashoffset', String(-inicioTramo));
+        });
+      };
+
+      const avance = { s: reves ? total : 0 };
+      pintar(avance.s);
+      const duracion = azar(AJUSTES.duracion);
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          ocupados.delete(hilo);
+          disponibles.push(luz);
+          actual.delete(luz);
+        },
+      });
+      tl.to(avance, {
+        s: reves ? 0 : total,
+        duration: duracion,
+        ease: 'power1.inOut',
+        onUpdate: () => pintar(avance.s),
+      })
+        .fromTo(luz.grupo, { opacity: 0 }, { opacity: 1, duration: duracion * 0.2, ease: 'power1.out' }, 0)
+        .to(luz.grupo, { opacity: 0, duration: duracion * (1 - AJUSTES.relevo), ease: 'power1.in' }, duracion * AJUSTES.relevo)
+        // Relevo: mientras esta se apaga, sale otra en su turno.
+        .call(() => relevar(), [], duracion * AJUSTES.relevo);
+      seguir(luz, tl);
+    }
+
+    // El doble de luces que de turnos: en cada relevo, una se apaga mientras la otra aparece.
+    const turnos = Math.min(AJUSTES.luces, Math.floor(hilos.length / 2));
+    const luces: Luz[] = Array.from({ length: turnos * 2 }, crearLuz);
+    const disponibles: Luz[] = luces.slice(turnos);
+    const relevar = () => {
+      const luz = disponibles.shift();
+      if (luz) recorrer(luz);
+    };
+    luces.slice(0, turnos).forEach((luz) =>
+      seguir(luz, gsap.delayedCall(AJUSTES.inicio + Math.random() * AJUSTES.escalonado, () => recorrer(luz))),
+    );
+
+    // Fuera de pantalla, todo en pausa; al volver, sigue donde quedó.
+    new IntersectionObserver(([entrada]) => {
+      pausado = !entrada.isIntersecting;
+      if (!fusion) actual.forEach((anim) => (pausado ? anim.pause() : anim.resume()));
+    }).observe(hero);
+
+    // Fusión con la esfera de la landing (src/scripts/hilo.ts): al empezar a bajar, las luces visibles
+    // en ese momento giran poco a poco hacia el punto de reunión (`punto`, en coordenadas de la foto):
+    // su estela pasa de la curva del mechón a una recta detrás de ellas mientras empiezan a avanzar;
+    // luego viajan hasta él y se funden en la esfera. El progreso (0–1) sigue al scroll: si el
+    // usuario vuelve arriba, cada luz recupera su hilo y su estela y sigue su recorrido.
+    /** Coloca una luz apagada en un punto al azar de un mechón y devuelve su estela sobre él. */
+    function puntoEnMechon(luz: Luz) {
+      const hilo = hilos[Math.floor(Math.random() * hilos.length)];
+      const total = hilo.getTotalLength();
+      const tramo = Math.min(AJUSTES.estela, total * 0.5) / AJUSTES.tramos;
+      const s = Math.max(tramo * AJUSTES.tramos, Math.random() * total);
+      const puntos = Array.from({ length: AJUSTES.tramos + 1 }, (_, k) => {
+        const q = hilo.getPointAtLength(Math.max(0, s - k * tramo));
+        return { x: q.x, y: q.y };
+      });
+      luz.punto.setAttribute('cx', String(puntos[0].x));
+      luz.punto.setAttribute('cy', String(puntos[0].y));
+      return puntos;
+    }
+
+    /** Puntos de la estela tal como está sobre su mechón: la cabeza y el extremo de cada tramo. */
+    function curvaDeEstela(luz: Luz) {
+      const cabeza = { x: Number(luz.punto.getAttribute('cx') ?? 0), y: Number(luz.punto.getAttribute('cy') ?? 0) };
+      const puntos = [cabeza];
+      for (const t of luz.tramos) {
+        const total = t.getTotalLength();
+        const tramo = parseFloat(t.getAttribute('stroke-dasharray') ?? '0') || 0;
+        const inicio = -parseFloat(t.getAttribute('stroke-dashoffset') ?? '0') || 0;
+        const a = t.getPointAtLength(Math.max(0, Math.min(total, inicio)));
+        const b = t.getPointAtLength(Math.max(0, Math.min(total, inicio + tramo)));
+        // El extremo más lejano a la cabeza es el que queda atrás.
+        const lejos = Math.hypot(a.x - cabeza.x, a.y - cabeza.y) > Math.hypot(b.x - cabeza.x, b.y - cabeza.y) ? a : b;
+        puntos.push({ x: lejos.x, y: lejos.y });
+      }
+      return puntos;
+    }
+
+    window.addEventListener('hilo:fusion', (evento) => {
+      const { progreso, punto: fin } = (evento as CustomEvent<{ progreso: number; punto: { x: number; y: number } }>)
+        .detail;
+
+      if (progreso <= 0) {
+        window.dispatchEvent(new CustomEvent('hilo:reunido', { detail: 0 }));
+        if (!fusion) return;
+        fusion.forEach(({ luz, original, guardado }) => {
+          luz.punto.setAttribute('cx', String(original.x));
+          luz.punto.setAttribute('cy', String(original.y));
+          luz.tramos.forEach((t, k) =>
+            ATRIBUTOS_TRAMO.forEach((a, n) => (guardado[k][n] === null ? t.removeAttribute(a) : t.setAttribute(a, guardado[k][n]!))),
+          );
+          gsap.set(luz.grupo, { opacity: original.opacidad });
+        });
+        fusion = null;
+        if (!pausado) actual.forEach((anim) => anim.resume());
+        return;
+      }
+
+      if (!fusion) {
+        actual.forEach((anim) => anim.pause());
+        // Si hay menos de `luces` encendidas (por ejemplo, la página cargó con el scroll más abajo y aún
+        // no habían salido), las que faltan se ubican en un mechón al azar y se suman a la reunión.
+        let encendidas = luces.filter((luz) => Number(gsap.getProperty(luz.grupo, 'opacity')) > 0.3).length;
+        fusion = luces.map((luz) => {
+          const original = {
+            x: Number(luz.punto.getAttribute('cx') ?? 0),
+            y: Number(luz.punto.getAttribute('cy') ?? 0),
+            opacidad: Number(gsap.getProperty(luz.grupo, 'opacity')),
+          };
+          const guardado = luz.tramos.map((t) => ATRIBUTOS_TRAMO.map((a) => t.getAttribute(a)));
+          let opacidad = original.opacidad;
+          let curva: { x: number; y: number }[];
+          if (opacidad <= 0.3 && encendidas < AJUSTES.luces) {
+            encendidas++;
+            opacidad = 1;
+            curva = puntoEnMechon(luz);
+          } else {
+            curva = curvaDeEstela(luz);
+          }
+          return {
+          luz,
+          x: curva[0].x,
+          y: curva[0].y,
+          opacidad,
+          original,
+          guardado,
+          curva,
+          amplitud: azar(AJUSTES.balanceo) * (Math.random() < 0.5 ? -1 : 1),
+          ondas: azar(AJUSTES.ondas),
+          fase: Math.random() * Math.PI * 2,
+          retraso: Math.random() * AJUSTES.retraso,
+          llegada: AJUSTES.llegada,
+          };
+        });
+        // Llegadas escalonadas entre `primera` y `llegada`, en orden al azar, solo entre las que viajan.
+        const viajeras = fusion.filter((f) => f.opacidad > 0.3).sort(() => Math.random() - 0.5);
+        viajeras.forEach((f, i) => {
+          const t = viajeras.length > 1 ? i / (viajeras.length - 1) : 1;
+          f.llegada = AJUSTES.primera + (AJUSTES.llegada - AJUSTES.primera) * t;
+        });
+      }
+
+      // Cuánto de la esfera ya se formó: cada luz suma su parte al llegar (la esfera la usa para crecer).
+      const ventana = 0.05;
+      const viajeras = fusion.filter((f) => f.opacidad > 0.3);
+      const reunido = viajeras.length
+        ? viajeras.reduce((suma, f) => suma + Math.min(1, Math.max(0, (progreso - f.llegada + ventana) / ventana)), 0) /
+          viajeras.length
+        : progreso;
+      window.dispatchEvent(new CustomEvent('hilo:reunido', { detail: reunido }));
+
+      fusion.forEach(({ luz, x, y, opacidad, curva, amplitud, ondas, fase, retraso, llegada }) => {
+        // Avance propio: sale con su retraso y llega en su propio momento; se apaga al tocar la unión.
+        const local = Math.min(1, Math.max(0, (progreso - retraso) / (llegada - retraso)));
+        const viaje = gsap.parseEase('power1.inOut')(local);
+        const desvanecer = Math.min(1, Math.max(0, (progreso - llegada + ventana) / ventana));
+        // Giro: al inicio la estela se endereza desde la curva del mechón hacia la trayectoria.
+        const giro = gsap.parseEase('power2.inOut')(Math.min(1, local / AJUSTES.giro));
+
+        const largo = Math.hypot(fin.x - x, fin.y - y) || 1;
+        const ux = (fin.x - x) / largo;
+        const uy = (fin.y - y) / largo;
+        // Punto de la trayectoria en la fracción `t`: recta + balanceo lateral que se calma en los extremos.
+        const enTrayecto = (t: number) => {
+          const envolvente = t <= 0 ? 0 : Math.sin(Math.PI * Math.min(1, t));
+          const lado = amplitud * envolvente * Math.sin(fase + t * ondas * Math.PI * 2);
+          return { x: x + ux * largo * t - uy * lado, y: y + uy * largo * t + ux * lado };
+        };
+        const cabeza = enTrayecto(viaje);
+        luz.punto.setAttribute('cx', String(cabeza.x));
+        luz.punto.setAttribute('cy', String(cabeza.y));
+
+        // Estela: cada punto, de su lugar en el mechón (acompañando a la cabeza) a la trayectoria detrás.
+        const puntos = curva.map((c, j) => {
+          const atras = Math.hypot(c.x - x, c.y - y) / largo;
+          const trayecto = enTrayecto(viaje - atras);
+          const enMechon = { x: c.x + (cabeza.x - x), y: c.y + (cabeza.y - y) };
+          // Los puntos más alejados giran un poco después, como un cuerpo que se arrastra.
+          const g = Math.min(1, Math.max(0, giro * (1 + j * 0.06) - j * 0.03));
+          return { x: enMechon.x + (trayecto.x - enMechon.x) * g, y: enMechon.y + (trayecto.y - enMechon.y) * g };
+        });
+        luz.tramos.forEach((t, k) => {
+          const [p0, p1] = [puntos[k], puntos[k + 1] ?? puntos[k]];
+          t.setAttribute('d', `M${p0.x} ${p0.y} L${p1.x} ${p1.y}`);
+          t.removeAttribute('stroke-dasharray');
+          t.removeAttribute('stroke-dashoffset');
+        });
+        gsap.set(luz.grupo, { opacity: opacidad * (1 - desvanecer) });
+      });
+    });
+  }
+
+  initHilos();
+</script>

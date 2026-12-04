@@ -1,19 +1,22 @@
 // Datos de contacto de Prime Code: un solo lugar para cambiarlos.
-// PENDIENTE: son de ejemplo (diseño). Reemplazar por los reales antes de publicar.
 
-export const correo = 'hola@primecode.pe';
+export const correo = 'gerencia@prime-code.net';
 
-/** Número de WhatsApp en formato internacional, sin "+" ni espacios (ej. 51987654321). */
-export const whatsappNumero = '';
+/** Teléfono para mostrar. */
+export const telefono = '+51 933 509 738';
+
+/** Número de WhatsApp en formato internacional, sin "+" ni espacios. */
+export const whatsappNumero = '51933509738';
+export const whatsappHref = `https://wa.me/${whatsappNumero}`;
 
 export const redes = [
-  { nombre: 'WhatsApp', href: `https://wa.me/${whatsappNumero}` },
-  { nombre: 'Instagram', href: 'https://instagram.com/' },
-  { nombre: 'Facebook', href: 'https://facebook.com/' },
+  { nombre: 'WhatsApp', href: whatsappHref },
+  { nombre: 'Instagram', href: 'https://www.instagram.com/prime_code.tech/' },
+  { nombre: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61596526883753' },
 ] as const;
 
-/** Destino del botón "Agenda una reunión" del Footer. PENDIENTE: definir (WhatsApp, calendario…). */
-export const agendaHref = '#';
+/** Destino del botón "Agenda una reunión" del Footer: por ahora, WhatsApp. */
+export const agendaHref = whatsappHref;
 
 /** Página de política de privacidad (Ley 29733). PENDIENTE: la página todavía no existe. */
 export const privacidadHref = '/privacidad';

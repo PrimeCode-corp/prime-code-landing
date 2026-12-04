@@ -13,9 +13,10 @@ const bars = [
 
 <section
   id="nosotros"
+  data-reveal
   class="section-frame screen-section flex flex-col gap-[calc(var(--u)*6.9)] bg-crema py-[calc(var(--u)*13.8)] leading-[normal] text-cacao"
 >
-  <p class="m-0 max-w-[calc(var(--u)*69.2)] text-justify text-display-md leading-[1.08] font-normal tracking-[-0.01em] animate-nosotros-fade-up animate-delay-200">
+  <p data-hilo="nosotros-parrafo" class="m-0 max-w-[calc(var(--u)*69.2)] text-justify text-display-md leading-[1.08] font-normal tracking-[-0.01em] animate-nosotros-fade-up animate-delay-200">
     En <span class="font-display font-semibold text-vino">Prime Code</span> creemos que un buen sistema no se nota: simplemente hace que todo funcione. Entendemos cómo opera tu negocio y lo convertimos en webs, plataformas y herramientas a medida que ordenan tu día a día.
   </p>
 
@@ -24,20 +25,23 @@ const bars = [
       href="#"
       class="inline-flex flex-[1_1_240px] items-center gap-[calc(var(--u)*1.04)] self-end pb-[calc(var(--u)*0.4)] text-[max(14px,calc(var(--u)*1.27))] font-normal tracking-[0.04em] text-cacao uppercase no-underline animate-nosotros-fade animate-delay-300 hover:text-vino focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vino"
     >
-      <svg
-        width="100"
-        height="8"
-        viewBox="0 0 100 8"
-        fill="none"
-        aria-hidden="true"
-        class="h-auto w-[max(56px,calc(var(--u)*5.8))] origin-left animate-nosotros-draw animate-delay-400"
-      >
-        <path d="M0 4h98M95 1.5l3 2.5-3 2.5" class="stroke-cacao" stroke-width="1" />
-      </svg>
+      <!-- El hilo de la landing recorre esta flecha: el <span> permite medirla (src/scripts/hilo.ts). -->
+      <span data-hilo="nosotros-conoce" class="inline-flex">
+        <svg
+          width="100"
+          height="8"
+          viewBox="0 0 100 8"
+          fill="none"
+          aria-hidden="true"
+          class="h-auto w-[max(56px,calc(var(--u)*5.8))] origin-left animate-nosotros-draw animate-delay-400"
+        >
+          <path d="M0 4h98M95 1.5l3 2.5-3 2.5" class="stroke-cacao" stroke-width="1" />
+        </svg>
+      </span>
       Conoce más
     </a>
 
-    <div class="relative flex aspect-511/363 min-w-[280px] flex-[0_1_calc(var(--u)*29.6)] items-end rounded bg-cacao p-[calc(var(--u)*1.8)] text-crema animate-nosotros-fade-up animate-delay-350">
+    <div data-hilo-oscuro data-hilo="nosotros-tarjeta" class="relative flex aspect-511/363 min-w-[280px] flex-[0_1_calc(var(--u)*29.6)] items-end rounded bg-cacao p-[calc(var(--u)*1.8)] text-crema animate-nosotros-fade-up animate-delay-350">
       <!-- Esquina recortada: su color (crema) debe coincidir con el fondo de la sección. -->
       <span aria-hidden="true" class="absolute top-0 left-0 size-[max(60px,calc(var(--u)*4.3))] rounded-br bg-crema"></span>
       <span
@@ -80,6 +84,7 @@ const bars = [
     </div>
 
     <div
+      data-hilo-oscuro
       role="img"
       aria-label="Cómo trabajamos: levantamiento, diseño, desarrollo y soporte"
       class="relative flex aspect-509/363 min-w-[280px] flex-[0_1_calc(var(--u)*29.5)] flex-col justify-between overflow-hidden rounded bg-vino p-[calc(var(--u)*1.8)] text-crema animate-nosotros-fade-up animate-delay-450"
@@ -95,8 +100,9 @@ const bars = [
         {
           bars.map((bar) => (
             <div
+              data-hilo-paso
               class:list={[
-                'flex h-[max(30px,calc(var(--u)*2.6))] origin-left items-center gap-[calc(var(--u)*0.8)] pr-[calc(var(--u)*2.2)] pl-[calc(var(--u)*1.1)] font-mono text-[max(10px,calc(var(--u)*0.78))] font-medium tracking-[0.1em] uppercase [clip-path:polygon(0_0,calc(100%_-_max(14px,calc(var(--u)*1.2)))_0,100%_50%,calc(100%_-_max(14px,calc(var(--u)*1.2)))_100%,0_100%)] animate-nosotros-bar',
+                'group/paso relative flex h-[max(30px,calc(var(--u)*2.6))] origin-left items-center transition-[translate] duration-500 ease-brand data-[hilo-estado=on]:translate-x-[max(4px,calc(var(--u)*0.4))] gap-[calc(var(--u)*0.8)] pr-[calc(var(--u)*2.2)] pl-[calc(var(--u)*1.1)] font-mono text-[max(10px,calc(var(--u)*0.78))] font-medium tracking-[0.1em] uppercase [clip-path:polygon(0_0,calc(100%_-_max(14px,calc(var(--u)*1.2)))_0,100%_50%,calc(100%_-_max(14px,calc(var(--u)*1.2)))_100%,0_100%)] animate-nosotros-bar',
                 bar.width,
                 bar.tone,
                 bar.delay,
@@ -104,6 +110,7 @@ const bars = [
             >
               <span class="opacity-70">{bar.num}</span>
               {bar.label}
+              <span aria-hidden="true" class="pointer-events-none absolute inset-0 bg-crema/18 opacity-0 shadow-[inset_0_0_14px] shadow-crema/45 transition-opacity duration-500 group-data-[hilo-estado=on]/paso:opacity-100"></span>
             </div>
           ))
         }

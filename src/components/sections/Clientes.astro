@@ -39,17 +39,17 @@ const logos = {
 
 // Sustituir las repeticiones por nuevos clientes conservando su tono y retraso.
 const cells = [
-  { ...logos.alcanfest, tone: 'opacity-100', delay: 'animate-delay-620' },
-  { ...logos.clave, tone: 'opacity-40', delay: 'animate-delay-740' },
-  { ...logos.conaea, tone: 'opacity-100', delay: 'animate-delay-680' },
-  { ...logos.alcanfest, tone: 'opacity-40', delay: 'animate-delay-800' },
-  { ...logos.conaea, tone: 'opacity-40', delay: 'animate-delay-700' },
-  { ...logos.alcanfest, tone: 'opacity-100', delay: 'animate-delay-860' },
-  { ...logos.clave, tone: 'opacity-40', delay: 'animate-delay-640' },
-  { ...logos.conaea, tone: 'opacity-100', delay: 'animate-delay-780' },
-  { ...logos.clave, tone: 'opacity-100', delay: 'animate-delay-720' },
-  { ...logos.conaea, tone: 'opacity-40', delay: 'animate-delay-840' },
-  { ...logos.alcanfest, tone: 'opacity-100', delay: 'animate-delay-660' },
+  { ...logos.alcanfest, tone: 'opacity-100', delay: 'animate-delay-320' },
+  { ...logos.clave, tone: 'opacity-40', delay: 'animate-delay-440' },
+  { ...logos.conaea, tone: 'opacity-100', delay: 'animate-delay-380' },
+  { ...logos.alcanfest, tone: 'opacity-40', delay: 'animate-delay-500' },
+  { ...logos.conaea, tone: 'opacity-40', delay: 'animate-delay-400' },
+  { ...logos.alcanfest, tone: 'opacity-100', delay: 'animate-delay-560' },
+  { ...logos.clave, tone: 'opacity-40', delay: 'animate-delay-340' },
+  { ...logos.conaea, tone: 'opacity-100', delay: 'animate-delay-480' },
+  { ...logos.clave, tone: 'opacity-100', delay: 'animate-delay-420' },
+  { ...logos.conaea, tone: 'opacity-40', delay: 'animate-delay-540' },
+  { ...logos.alcanfest, tone: 'opacity-100', delay: 'animate-delay-360' },
 ];
 ---
 
@@ -58,11 +58,13 @@ const cells = [
   aria-label="Clientes"
   class="screen-section-sm flex w-full flex-col justify-center bg-crema px-[calc((100%-var(--frame))/2)] py-[calc(var(--u)*2.31)]"
 >
-  <div class="grid auto-rows-[max(160px,calc(var(--u)*20))] grid-cols-4 border-y border-borde animate-clients-lines animate-delay-100">
+  <div data-hilo="clientes-grilla" class="grid auto-rows-[max(160px,calc(var(--u)*20))] grid-cols-4 border-y border-borde animate-clients-lines animate-delay-100">
     {cells.map((cell, index) => (
       <div
+        data-hilo-celda
+        data-hilo-logo={cell.tone === 'opacity-40' ? '' : undefined}
         class:list={[
-          'group flex min-h-40 items-center justify-center border-borde animate-clients-lines animate-delay-100',
+          'group group/celda flex min-h-40 items-center justify-center border-borde animate-clients-lines animate-delay-100',
           { 'border-r': index % 4 !== 3, 'border-b': index < 8 },
         ]}
       >
@@ -82,6 +84,8 @@ const cells = [
               cell.maxHeight,
               cell.aspectRatio,
               cell.tone,
+              // Cuando pasa el hilo de la landing, el gris claro se oscurece (y vuelve si el usuario sube).
+              'group-data-[hilo-estado=on]/celda:not-group-hover:opacity-100',
             ]}
           />
           <Image
@@ -104,15 +108,17 @@ const cells = [
       </div>
     ))}
 
-    <div class="flex min-h-40 flex-col justify-center gap-[max(12px,calc(var(--u)*1.1))] px-[max(20px,calc(var(--u)*2.2))] animate-clients-lines animate-delay-100">
-      <p class="m-0 font-display text-[max(20px,calc(var(--u)*1.9))] leading-[1.12] font-semibold text-cacao animate-clients-pop animate-delay-900">
+    <div data-hilo="clientes-final" class="flex min-h-40 flex-col justify-center gap-[max(12px,calc(var(--u)*1.1))] px-[max(20px,calc(var(--u)*2.2))] animate-clients-lines animate-delay-100">
+      <p class="m-0 font-display text-[max(20px,calc(var(--u)*1.9))] leading-[1.12] font-semibold text-cacao animate-clients-pop animate-delay-600">
         Ellos ya confían en nosotros. <span class="text-vino">Tu negocio puede ser el siguiente.</span>
       </p>
       <a
         href="#contacto"
-        class="inline-flex items-center gap-[0.6em] self-start rounded bg-celeste px-[max(16px,calc(var(--u)*1.3))] py-[max(10px,calc(var(--u)*0.8))] text-[max(13px,calc(var(--u)*0.97))] leading-[normal] font-semibold text-cacao animate-clients-pop animate-delay-1000 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vino"
+        data-hilo="clientes-cotizar"
+        class="group/cotizar relative inline-flex items-center gap-[0.6em] self-start rounded bg-celeste px-[max(16px,calc(var(--u)*1.3))] py-[max(10px,calc(var(--u)*0.8))] text-[max(13px,calc(var(--u)*0.97))] leading-[normal] font-semibold text-cacao animate-clients-pop animate-delay-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vino"
       >
         Cotizar <span aria-hidden="true" class="[font-family:sans-serif]">→</span>
+        <span aria-hidden="true" class="pointer-events-none absolute inset-0 rounded border-2 border-celeste opacity-0 group-data-[hilo-estado=on]/cotizar:animate-hilo-pulso"></span>
       </a>
     </div>
   </div>
@@ -149,10 +155,10 @@ const cells = [
     section.dataset.clientsReveal = 'waiting';
 
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.35)) {
+      if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.2)) {
         reveal();
       }
-    }, { threshold: 0.35 });
+    }, { threshold: 0.2 });
 
     function reveal() {
       observer.disconnect();

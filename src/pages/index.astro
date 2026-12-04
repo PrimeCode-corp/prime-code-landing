@@ -10,6 +10,7 @@ import Diferenciales from '../components/sections/Diferenciales.astro';
 import Testimonios from '../components/sections/Testimonios.astro';
 import CTA from '../components/sections/CTA.astro';
 import Footer from '../components/sections/Footer.astro';
+import HiloRecorrido from '../components/ui/HiloRecorrido.astro';
 
 // Secciones visibles. Se ocultan las que todavía son cascarón (sin pasar del diseño).
 // Al terminar una sección, cambiar su valor a `true`.
@@ -27,9 +28,22 @@ const mostrar = {
 ---
 
 <Layout>
-  <Header />
   <main>
-    <Hero />
+    <!--
+      Escenario del Hero: mientras se reúnen las luces del cabello (src/scripts/hilo.ts), Header y
+      Hero quedan fijos y el scroll solo alimenta la fusión. El espaciador (no padding: sticky solo se
+      mueve dentro del área de contenido) existe solo con la esfera activa (html[data-hilo-fusion=si]).
+      Sin JS, en móvil o con movimiento reducido, todo se desplaza normal.
+    -->
+    <div data-hilo-escenario>
+      <div data-hilo-escena class="relative top-0 in-data-[hilo-fusion=si]:sticky">
+        <Header />
+        <Hero />
+      </div>
+      <!-- Scroll con el Hero fijo: la fusión de las luces y la bajada del fantasma hasta salir del Hero. -->
+      <div data-hilo-espacio-fusion aria-hidden="true" class="hidden h-[150vh] in-data-[hilo-fusion=si]:block"></div>
+      <div data-hilo-espacio-bajada aria-hidden="true" class="hidden h-[60vh] in-data-[hilo-fusion=si]:block"></div>
+    </div>
     {mostrar.nosotros && <Nosotros />}
     {mostrar.clientes && <Clientes />}
     {mostrar.soluciones && <Soluciones />}
@@ -39,4 +53,6 @@ const mostrar = {
     {mostrar.cta && <CTA />}
   </main>
   {mostrar.footer && <Footer />}
+  <!-- Chispa que recorre la landing con el scroll (src/scripts/hilo.ts). -->
+  <HiloRecorrido />
 </Layout>

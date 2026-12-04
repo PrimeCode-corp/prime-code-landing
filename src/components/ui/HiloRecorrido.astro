@@ -1,0 +1,126 @@
+---
+// "Almita" de la landing: una esfera de luz con ojos que nace de la fusión de las luces del cabello
+// de la modelo (Hero) y, con el scroll, viaja por la página. Tramo actual: Hero → se sienta sobre
+// "Conoce más" (Nosotros) y se queda mirando la tarjeta de al lado.
+// Ruta y animación en src/scripts/hilo.ts; anclas marcadas con data-hilo="…" y zonas oscuras con
+// data-hilo-oscuro. Decorativo: aria-hidden y sin eventos de puntero. Con prefers-reduced-motion
+// no se muestra.
+---
+
+<svg
+  data-hilo-svg
+  aria-hidden="true"
+  width="0"
+  height="0"
+  class="group/hilo pointer-events-none absolute top-0 left-0 z-5 hidden overflow-visible opacity-0 transition-opacity duration-700 data-[listo=si]:opacity-100"
+>
+  <defs>
+    <!--
+      La esfera es una sola luz: brillo máximo en el centro que cae en una curva continua (coseno), sin
+      núcleo sólido ni borde visible, hasta transparente. Crema/blanco sobre fondo oscuro; vino-claro sobre crema.
+    -->
+    <radialGradient id="hilo-luz-oscuro">
+      <stop offset="0" stop-opacity="1.000" class="[stop-color:white]"></stop>
+      <stop offset="0.0625" stop-opacity="0.971" class="[stop-color:white]"></stop>
+      <stop offset="0.125" stop-opacity="0.914" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.1875" stop-opacity="0.840" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.25" stop-opacity="0.755" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.3125" stop-opacity="0.663" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.375" stop-opacity="0.568" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.4375" stop-opacity="0.475" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.5" stop-opacity="0.384" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.5625" stop-opacity="0.300" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.625" stop-opacity="0.223" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.6875" stop-opacity="0.157" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.75" stop-opacity="0.101" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.8125" stop-opacity="0.057" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.875" stop-opacity="0.025" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.9375" stop-opacity="0.006" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="1" stop-opacity="0.000" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+    </radialGradient>
+    <radialGradient id="hilo-luz-claro">
+      <stop offset="0" stop-opacity="1.000" class="[stop-color:color-mix(in_srgb,var(--color-vino-claro)_45%,white)]"></stop>
+      <stop offset="0.0625" stop-opacity="0.971" class="[stop-color:color-mix(in_srgb,var(--color-vino-claro)_45%,white)]"></stop>
+      <stop offset="0.125" stop-opacity="0.914" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.1875" stop-opacity="0.840" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.25" stop-opacity="0.755" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.3125" stop-opacity="0.663" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.375" stop-opacity="0.568" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.4375" stop-opacity="0.475" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.5" stop-opacity="0.384" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.5625" stop-opacity="0.300" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.625" stop-opacity="0.223" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.6875" stop-opacity="0.157" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.75" stop-opacity="0.101" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.8125" stop-opacity="0.057" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.875" stop-opacity="0.025" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.9375" stop-opacity="0.006" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="1" stop-opacity="0.000" class="[stop-color:var(--color-vino-claro)]"></stop>
+    </radialGradient>
+    <!-- Cola: sale del centro con el ancho de la parte brillante y se apaga de forma continua hasta la punta. -->
+    <linearGradient id="hilo-cola-oscuro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-opacity="0.85" class="[stop-color:white]"></stop>
+      <stop offset="0.25" stop-opacity="0.55" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.5" stop-opacity="0.28" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="0.75" stop-opacity="0.1" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+      <stop offset="1" stop-opacity="0" class="[stop-color:color-mix(in_srgb,var(--color-crema)_60%,white)]"></stop>
+    </linearGradient>
+    <linearGradient id="hilo-cola-claro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-opacity="0.85" class="[stop-color:color-mix(in_srgb,var(--color-vino-claro)_45%,white)]"></stop>
+      <stop offset="0.25" stop-opacity="0.55" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.5" stop-opacity="0.28" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.75" stop-opacity="0.1" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="1" stop-opacity="0" class="[stop-color:var(--color-vino-claro)]"></stop>
+    </linearGradient>
+    <filter id="hilo-suave" x="-200%" y="-200%" width="500%" height="500%">
+      <feGaussianBlur stdDeviation="1.4"></feGaussianBlur>
+    </filter>
+    <filter id="hilo-difuso" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2.2"></feGaussianBlur>
+    </filter>
+  </defs>
+
+  <!-- Estela: solo mientras la esfera se mueve; se alarga con la velocidad (la crea el script). -->
+  <g data-hilo-estela filter="url(#hilo-suave)"></g>
+
+  <g data-hilo-chispa>
+    <!-- Crece durante la fusión con las luces del cabello (escala desde hilo.ts). -->
+    <g data-hilo-nucleo>
+      <!-- Vaivén continuo, como si flotara; se detiene cuando está sentada. -->
+      <g class="animate-hilo-flota group-data-[sentado=si]/hilo:animate-none">
+        <!-- Rabito: el script lo muestra solo en movimiento, apuntando al lado contrario del avance. -->
+        <g data-hilo-cola opacity="0">
+          <g filter="url(#hilo-difuso)" class="origin-top animate-hilo-cola [transform-box:fill-box]">
+            <path d="M-13 0 C-13 20 -5 42 0 66 C5 42 13 20 13 0 Z" fill="url(#hilo-cola-oscuro)" class="transition-opacity duration-500 group-data-[tono=claro]/hilo:opacity-0"></path>
+            <path d="M-13 0 C-13 20 -5 42 0 66 C5 42 13 20 13 0 Z" fill="url(#hilo-cola-claro)" class="opacity-0 transition-opacity duration-500 group-data-[tono=claro]/hilo:opacity-100"></path>
+          </g>
+        </g>
+
+        <!-- Cuerpo: al sentarse se aplasta un poco (origen en la base). -->
+        <g
+          class="origin-bottom transition-[scale] duration-500 ease-brand [transform-box:fill-box] group-data-[sentado=si]/hilo:scale-x-[1.08] group-data-[sentado=si]/hilo:scale-y-[0.9]"
+        >
+          <!-- Luz: respira suavemente. -->
+          <g class="origin-center animate-hilo-respira [transform-box:fill-box]">
+            <circle r="48" fill="url(#hilo-luz-oscuro)" class="transition-opacity duration-500 group-data-[tono=claro]/hilo:opacity-0"></circle>
+            <circle r="48" fill="url(#hilo-luz-claro)" class="opacity-0 transition-opacity duration-500 group-data-[tono=claro]/hilo:opacity-100"></circle>
+          </g>
+
+          <!-- Ojos: el script los mueve hacia lo que mira (translate) y los hace parpadear. -->
+          <g data-hilo-ojos opacity="0">
+            <g data-hilo-parpadeo>
+              <g class="origin-center animate-hilo-parpadeo [transform-box:fill-box]">
+                <ellipse cx="-3.8" cy="-1" rx="1.5" ry="2.1" class="fill-cacao-950"></ellipse>
+                <ellipse cx="3.8" cy="-1" rx="1.5" ry="2.1" class="fill-cacao-950"></ellipse>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
+
+<script>
+  import '../../scripts/hilo';
+</script>

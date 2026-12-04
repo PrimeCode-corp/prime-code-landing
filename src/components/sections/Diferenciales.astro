@@ -52,11 +52,12 @@ const cards = [
   class="section-frame screen-section flex w-full flex-col gap-[calc(var(--u)*9.3)] bg-crema pt-[calc(var(--u)*12.7)] pb-[calc(var(--u)*10.4)] text-cacao"
 >
   <div class="flex flex-wrap items-center justify-between gap-4">
-    <h2 id="diferenciales-title" class="m-0 font-display text-display-lg font-semibold animate-differentials-fade animate-delay-100">
+    <h2 id="diferenciales-title" data-hilo="diferenciales-titulo" class="m-0 font-display text-display-lg font-semibold animate-differentials-fade animate-delay-100">
       Lo que nos <span class="text-vino">diferencia</span>
     </h2>
     <a
       href="#contacto"
+      data-hilo="diferenciales-boton"
       class="group/project inline-flex h-[max(52px,calc(var(--u)*4.63))] items-center gap-[calc(var(--u)*1.27)] rounded bg-celeste pr-[calc(var(--u)*1.75)] pl-[calc(var(--u)*1.85)] text-[max(15px,calc(var(--u)*1.22))] font-semibold text-cacao animate-differentials-fade animate-delay-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vino"
     >
       Empezar un proyecto
@@ -75,7 +76,7 @@ const cards = [
 
   <div class="flex flex-wrap gap-cards">
     {cards.map((card) => (
-      <article class:list={[
+      <article data-hilo-oscuro data-hilo-tarjeta={card.background} class:list={[
         'group/differential relative aspect-290/480 min-w-[200px] flex-[1_1_0] overflow-hidden rounded-lg bg-cacao text-crema animate-differentials-rise',
         card.delay,
       ]}>
