@@ -11,6 +11,7 @@ import Testimonios from '../components/sections/Testimonios.astro';
 import CTA from '../components/sections/CTA.astro';
 import Footer from '../components/sections/Footer.astro';
 import HiloRecorrido from '../components/ui/HiloRecorrido.astro';
+import MenuFlotante from '../components/ui/MenuFlotante.astro';
 
 // Secciones visibles. Se ocultan las que todavía son cascarón (sin pasar del diseño).
 // Al terminar una sección, cambiar su valor a `true`.
@@ -55,4 +56,6 @@ const mostrar = {
   {mostrar.footer && <Footer />}
   <!-- Chispa que recorre la landing con el scroll (src/scripts/hilo.ts). -->
   <HiloRecorrido />
+  <!-- Menú flotante: aparece al terminar el efecto del fantasma y recibe el logo que sube desde el Hero. -->
+  <MenuFlotante />
 </Layout>

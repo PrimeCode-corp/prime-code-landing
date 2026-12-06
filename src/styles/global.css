@@ -102,6 +102,113 @@
   --animate-hero-rise: hero-rise 0.7s var(--ease-brand) both;
   --animate-hero-fade: hero-fade 0.8s ease-out both;
 
+  /*
+    Entrada del Header: aparición simple (se desvanece desde arriba).
+    Relleno "backwards": al terminar vuelve a sus estilos (el menú flotante puede ocultarlo).
+  */
+  --animate-header-aparece: header-aparece 0.8s var(--ease-brand) backwards;
+
+  @keyframes header-aparece {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /*
+    Letras de neón del Hero: primero se ven normales (sin relleno de animación mientras esperan su
+    retraso); al empezar se apagan y aparecen como contorno apagado (el "boceto" del tubo), parpadean al
+    encenderse, quedan brillando y se asientan en su color. El color sale de --neon-color (crema por
+    defecto) y el color final de --neon-fin (igual a --neon-color si no se define).
+    Los parpadeos posteriores, con su chispazo, los hace el script del Hero.
+  */
+  --animate-neon-enciende: neon-enciende 1.6s step-end;
+  /* Luces del cabello: se encienden como neón una sola vez, al cargar la página. */
+  --animate-neon-luces: neon-luces 1.6s step-end backwards; /* apagadas hasta que se encienden */
+  /* Aro de luz del cuello (Hero): destellos que giran a lo largo del aro (pathLength=100). */
+  --animate-anillo-gira: anillo-gira 2.4s linear infinite;
+  --animate-anillo-gira-lento: anillo-gira 5s linear infinite;
+
+  /*
+    Sin opacity: las letras del título están dentro de un texto con degradado (bg-clip-text) y una
+    capa con transparencia hace que el navegador mezcle letras durante la entrada. Apagada, la letra
+    del título deja ver el degradado y solo cambia el brillo; las de "Prime Code" quedan en contorno.
+  */
+  @keyframes neon-enciende {
+    0% {
+      color: transparent;
+      -webkit-text-stroke: 1px transparent;
+      text-shadow: none;
+    }
+    /* Apagado: solo el contorno tenue del tubo, sin relleno ni brillo. */
+    12%,
+    29%,
+    37% {
+      color: transparent;
+      -webkit-text-stroke: 1px color-mix(in srgb, var(--neon-color, var(--color-crema)) 35%, transparent);
+      text-shadow: none;
+    }
+    /* Encendido: letra sólida con el centro más blanco (el tubo) y el halo alrededor. */
+    26%,
+    34%,
+    40%,
+    70% {
+      color: color-mix(in srgb, var(--neon-color, var(--color-crema)) 75%, white);
+      -webkit-text-stroke: 1px transparent;
+      text-shadow:
+        0 0 0.04em color-mix(in srgb, var(--neon-color, var(--color-crema)) 60%, white),
+        0 0 0.2em var(--color-vino-claro),
+        0 0 0.5em var(--color-rojo-ascii),
+        0 0 1em var(--color-rojo-ascii);
+    }
+    /* Del último encendido al color final: suave (el resto del encendido va a saltos, como un tubo). */
+    70% {
+      animation-timing-function: ease-out;
+    }
+    100% {
+      color: var(--neon-fin, var(--neon-color, var(--color-crema)));
+      -webkit-text-stroke: 1px transparent;
+      text-shadow: none;
+    }
+  }
+
+  @keyframes neon-luces {
+    0% {
+      opacity: 0;
+      filter: brightness(0.6) drop-shadow(0 0 0 transparent);
+    }
+    12%,
+    29%,
+    37% {
+      opacity: 0.15;
+      filter: brightness(0.6) drop-shadow(0 0 0 transparent);
+    }
+    26%,
+    34%,
+    40%,
+    70% {
+      opacity: 1;
+      filter: brightness(1.8) drop-shadow(0 0 6px var(--color-rojo-ascii));
+    }
+    70% {
+      animation-timing-function: ease-out;
+    }
+    100% {
+      opacity: 1;
+      filter: brightness(1) drop-shadow(0 0 0 transparent);
+    }
+  }
+
+  @keyframes anillo-gira {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+
   @keyframes hero-from-left {
     from {
       opacity: 0;

@@ -131,11 +131,13 @@ function recorrido(soltado: number) {
   const pc = hiloCabello.getPointAtLength(hiloCabello.getTotalLength());
   const oreja = { x: foto.x + pc.x * escala, y: foto.y + pc.y * escala };
   // Borde izquierdo de la última línea ("a medida"), relativo al bloque: no le afectan las animaciones.
-  const textos = [...titulo.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+  // Se mide desde el último <br> hasta el final (la línea puede tener letras de neón en <span>).
+  const saltos = titulo.querySelectorAll('br');
   let xTexto = enHero(titulo).x;
-  if (textos.length) {
+  if (saltos.length) {
     const rango = document.createRange();
-    rango.selectNodeContents(textos[textos.length - 1]);
+    rango.setStartAfter(saltos[saltos.length - 1]);
+    rango.setEnd(titulo, titulo.childNodes.length);
     xTexto += rango.getBoundingClientRect().left - titulo.getBoundingClientRect().left;
   }
   const nacimiento = { x: oreja.x + (xTexto - oreja.x) * AJUSTES.reunion, y: oreja.y };
