@@ -48,20 +48,12 @@ const tituloClass =
     <div class="flex min-w-[220px] flex-[1.3_1_0] animate-footer-fade flex-col items-end animate-delay-440">
       <div class="flex flex-col items-start">
         <h2 class={tituloClass}>Hablemos de tu proyecto</h2>
-        <!--
-          La sombra desplazada es una capa (no box-shadow) para que el hilo de la landing la "dibuje".
-          Sin JavaScript o con movimiento reducido queda en su lugar (4px); al pasar el cursor el botón
-          sube 2px y la sombra queda a 6px, igual que shadow-offset-hover.
-        -->
-        <span data-hilo="footer-boton" class="group/sombra relative isolate inline-flex">
-          <span
-            aria-hidden="true"
-            class="absolute inset-0 -z-1 translate-x-1 translate-y-1 rounded bg-vino-claro transition-[translate] duration-700 ease-brand group-data-[hilo-estado=off]/sombra:translate-0"
-          ></span>
+        <!-- Botón plano, sin sombra desplazada. El contenedor sigue siendo el ancla del hilo de la landing. -->
+        <span data-hilo="footer-boton" class="relative inline-flex">
           <a
             href={agendaHref}
             {...externo(agendaHref)}
-            class="inline-flex h-[max(46px,calc(var(--u)*3.6))] items-center rounded bg-celeste px-[calc(var(--u)*1.8)] font-display text-[max(15px,calc(var(--u)*1.25))] font-semibold tracking-[0.02em] text-cacao uppercase transition-[translate] duration-200 ease-in-out hover:-translate-x-[2px] hover:-translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste"
+            class="inline-flex h-[max(46px,calc(var(--u)*3.6))] items-center rounded bg-celeste px-[calc(var(--u)*1.8)] font-display text-[max(15px,calc(var(--u)*1.25))] font-semibold tracking-[0.02em] text-cacao uppercase transition-[filter] duration-200 ease-in-out hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste"
           >
             Agenda una reunión
           </a>

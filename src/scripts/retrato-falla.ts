@@ -11,8 +11,11 @@ const AJUSTES = {
   inicio: 200, //    ms tras cargar la página (como la entrada CSS que reemplaza)
   duracion: 900, //  ms de la falla; termina a tiempo para el neón (1100 ms)
   franjas: 70, //    franjas estiradas al principio (bajan hasta 0)
-  ancho: [2, 34], // ancho de cada franja, en px de pantalla
+  ancho: [1, 10], // ancho de cada franja, en px de pantalla
   cambio: 45, //     ms que se mantiene cada "cuadro" de la falla (más = más entrecortado)
+  estatica: 0.5, //  opacidad de la estática al principio (se apaga con la falla; 0 = sin estática)
+  estaticaFranjas: 0.8, // opacidad extra de la estática dentro de las franjas (0 = igual que el resto)
+  grano: 128, //     lado del mosaico de ruido de la estática, en px
 };
 
 const azar = (min: number, max: number) => min + Math.random() * (max - min);
@@ -62,6 +65,22 @@ async function iniciar() {
   // Fuente en píxeles de la imagen por cada px de pantalla.
   const sx = foto.naturalWidth / w;
   const sy = foto.naturalHeight / h;
+
+  // Estática: un mosaico de ruido en grises que se repite sobre la foto, corrido al azar en cada cuadro.
+  const ruido = document.createElement('canvas');
+  ruido.width = ruido.height = AJUSTES.grano;
+  const ctxRuido = ruido.getContext('2d');
+  let estatica: CanvasPattern | null = null;
+  if (ctxRuido) {
+    const datos = ctxRuido.createImageData(AJUSTES.grano, AJUSTES.grano);
+    for (let i = 0; i < datos.data.length; i += 4) {
+      const gris = Math.random() * 255;
+      datos.data[i] = datos.data[i + 1] = datos.data[i + 2] = gris;
+      datos.data[i + 3] = Math.random() < 0.5 ? 0 : Math.random() * 255;
+    }
+    ctxRuido.putImageData(datos, 0, 0);
+    estatica = ctx.createPattern(ruido, 'repeat');
+  }
 
   type Franja = { x: number; ancho: number; y: number; largo: number; desfase: number };
   let franjas: Franja[] = [];
@@ -115,6 +134,24 @@ async function iniciar() {
       ctx.globalCompositeOperation = 'source-atop';
       ctx.fillStyle = rojo;
       ctx.fillRect(0, 0, w, h);
+
+      // Estática solo sobre lo dibujado (no sobre el fondo); también se va con la falla.
+      if (estatica && fuerza > 0) {
+        const ox = azar(0, AJUSTES.grano);
+        const oy = azar(0, AJUSTES.grano);
+        ctx.fillStyle = estatica;
+        ctx.save();
+        ctx.translate(-ox, -oy);
+        ctx.globalAlpha = AJUSTES.estatica * fuerza;
+        ctx.fillRect(0, 0, w + AJUSTES.grano, h + AJUSTES.grano);
+        // Segunda pasada, más fuerte, dentro de cada franja: las rayas se ven hechas de estática.
+        ctx.globalAlpha = AJUSTES.estaticaFranjas;
+        for (const f of franjas) {
+          if (f.desfase) ctx.fillRect(f.x + ox, oy, f.ancho, h);
+          else ctx.fillRect(f.x + ox, f.y + oy, f.ancho, f.largo);
+        }
+        ctx.restore();
+      }
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
 
