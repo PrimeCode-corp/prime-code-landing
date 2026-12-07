@@ -2,11 +2,50 @@
 import { Image } from 'astro:assets';
 // Retrato de la modelo de Prime Code (foto propia, recortada sin fondo, uso autorizado).
 import heroPortrait from '../../assets/hero-modelo.png';
+import heroGuino from '../../assets/hero-guino-ojo.jpg';
+import logoConaea from '../../assets/clientes/conaea-color.png';
+import logoAlcanfest from '../../assets/clientes/alcanfest-color.png';
+import logoClave from '../../assets/clientes/clave-color.png';
 // Hilos de cabello por donde corren las luces (11 rutas en coordenadas de la foto, viewBox 1252 × 1440).
 // Se copian tal cual al SVG de superposición; para cambiarlas, editar solo ese archivo.
 import hilosSvg from '../../assets/hilos-cabello.svg?raw';
 
+// Palabras del logotipo ("Prime" en vino-claro). El menú flotante usa las mismas, con su propio color.
+// `neon`: posición de las letras que se encienden como tubo de neón (la "I" roja, la "O" y la "E" blancas),
+// con su retraso de encendido: las letras entran normales con el Hero y, tras una pausa, todas se
+// encienden a la vez. Escrito completo para Tailwind. Ver neon-enciende en global.css.
+const palabrasLogo = [
+  {
+    texto: 'Prime',
+    clase: 'text-vino-claro',
+    neon: { 2: 'animate-delay-1100 [--neon-color:var(--color-vino-claro)]' } as Record<number, string>,
+  },
+  {
+    texto: 'Code',
+    clase: '',
+    neon: { 1: 'animate-delay-1100', 3: 'animate-delay-1100' } as Record<number, string>,
+  },
+];
+
+// "Sistemas hechos a medida": letras de neón en la parte crema del degradado (T, C y D), intercaladas
+// con las de "Prime Code". El relleno del título es el degradado recortado al texto, así que al
+// terminar la letra queda transparente (--neon-fin) y se ve el degradado.
+const neonTitulo = '[--neon-color:var(--color-crema)] [--neon-fin:transparent]';
+const lineasTitulo = [
+  { texto: 'Sistemas', neon: { 3: `animate-delay-1100 ${neonTitulo}` } as Record<number, string> },
+  { texto: 'hechos', neon: { 2: `animate-delay-1100 ${neonTitulo}` } as Record<number, string> },
+  { texto: 'a medida', neon: { 6: `animate-delay-1100 ${neonTitulo}` } as Record<number, string> },
+];
+
 const hilos = (hilosSvg.match(/<path class="hilo"[^>]*\/>/g) ?? []).join('');
+
+// Fichas de "Confían en nosotros": los logos de Clientes (los mismos archivos de la sección) sobre crema.
+// Clave y Conaea son anchos: en la ficha cuadrada se ve su parte izquierda (la llave-engranaje y la "C").
+const fichasClientes = [
+  { nombre: 'Conaea San Martín 2026', logo: logoConaea, encaje: 'object-cover object-left', capa: 'z-1' },
+  { nombre: 'Alcanfest Perú', logo: logoAlcanfest, encaje: 'object-contain', capa: 'z-2' },
+  { nombre: 'Clave', logo: logoClave, encaje: 'object-cover object-left', capa: 'z-3' },
+];
 ---
 
 <section
@@ -41,17 +80,37 @@ const hilos = (hilosSvg.match(/<path class="hilo"[^>]*\/>/g) ?? []).join('');
     />
 
     <!--
+      Guiño al presionar "Cotizar" (src/scripts/guino.ts): solo la zona del ojo derecho de la foto, recortada
+      de modelo_guino.jpg en el mismo encuadre (x 700–1120, y 600–940 sobre 1728 × 1992), con bordes
+      difuminados para que se funda con el retrato. Oculta hasta el guiño.
+    -->
+    <Image
+      data-guino
+      src={heroGuino}
+      alt=""
+      aria-hidden="true"
+      widths={[210, 420]}
+      sizes="min(14vw, 21.4vh, 200px)"
+      format="webp"
+      quality={85}
+      loading="eager"
+      class="pointer-events-none absolute top-[30.12%] left-[40.51%] h-auto w-[24.31%] opacity-0 [mask-image:radial-gradient(ellipse_closest-side,black_55%,transparent)]"
+    />
+
+    <!--
       Luces que recorren el cabello. Mismo viewBox que hilos-cabello.svg y encuadre "xMidYMin meet":
       escala con el ancho de la foto y alineado arriba, así las rutas quedan sobre el pelo en cualquier tamaño.
       Las luces (un punto con una estela que se desvanece) las crea el script; con prefers-reduced-motion no se crea ninguna.
       Color de las luces: --hilo-color (crema con un 35 % de rojo); subir el % de rojo-ascii las hace más rojizas.
+      Al cargar la página se encienden una sola vez como neón (neon-luces en global.css, con chispazo).
     -->
     <svg
       data-hilos
+      data-neon-luces
       viewBox="0 0 1252 1440"
       preserveAspectRatio="xMidYMin meet"
       aria-hidden="true"
-      class="pointer-events-none absolute inset-0 size-full overflow-visible mix-blend-screen [--hilo-color:color-mix(in_srgb,var(--color-crema)_65%,var(--color-rojo-ascii))]"
+      class="pointer-events-none absolute inset-0 size-full animate-neon-luces overflow-visible mix-blend-screen animate-delay-1100 [--hilo-color:color-mix(in_srgb,var(--color-crema)_65%,var(--color-rojo-ascii))]"
     >
       <defs>
         <!-- Halo: el punto y su estela desenfocados y teñidos de rojo, debajo de la versión nítida. -->
@@ -69,15 +128,102 @@ const hilos = (hilosSvg.match(/<path class="hilo"[^>]*\/>/g) ?? []).join('');
       <g class="fill-none stroke-none" set:html={hilos} />
       <g data-luces></g>
     </svg>
+    <!--
+      Aro de luz alrededor del cuello, en perspectiva: una elipse inclinada, baja a la izquierda, que por
+      delante va sobre la línea de luz naranja de la foto (cuello de la ropa) para taparla, y sube a la derecha.
+      Mismo viewBox y encuadre que las luces del cabello. La mitad de atrás pasa por detrás del cuello: la
+      máscara la oculta detrás del cuello y del mentón (hasta x 860) y la atenúa a la derecha; la de adelante se ve
+      entera. Los destellos y la banda de puntos giran a lo largo del aro (animate-anillo-gira, global.css),
+      de derecha a izquierda por delante, así parece que le da la vuelta al cuello.
+      Se enciende como neón junto con las letras (neon-luces) y de vez en cuando falla (src/scripts/neon.ts).
+      Para moverlo: cx/cy/rx/ry de las elipses, el rotate() del grupo y los polígonos de la máscara (la recta
+      inclinada es el eje largo del aro: si cambia el giro o el centro, hay que recalcularla).
+    -->
+    <svg
+      data-anillo
+      viewBox="0 0 1252 1440"
+      preserveAspectRatio="xMidYMin meet"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 size-full animate-neon-luces overflow-visible mix-blend-screen animate-delay-1100 [--anillo-luz:color-mix(in_srgb,var(--color-crema)_70%,var(--color-rojo-ascii))]"
+    >
+      <defs>
+        <filter id="anillo-halo" filterUnits="userSpaceOnUse" x="340" y="860" width="680" height="300" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="desenfoque"></feGaussianBlur>
+          <feFlood class="[flood-color:var(--color-rojo-ascii)]" result="tinte"></feFlood>
+          <feComposite in="tinte" in2="desenfoque" operator="in" result="halo"></feComposite>
+          <feMerge>
+            <feMergeNode in="halo"></feMergeNode>
+            <feMergeNode in="halo"></feMergeNode>
+            <feMergeNode in="SourceGraphic"></feMergeNode>
+          </feMerge>
+        </filter>
+        <filter id="anillo-difuso" filterUnits="userSpaceOnUse" x="340" y="860" width="680" height="300">
+          <feGaussianBlur stdDeviation="9"></feGaussianBlur>
+        </filter>
+        <!--
+          Mitad de atrás: la que queda por encima del eje largo del aro (la recta inclinada). Se oculta
+          detrás del mentón y del cuello (hasta x 850) y, más a la derecha, se ve atenuada detrás del pelo.
+        -->
+        <mask id="anillo-detras" maskUnits="userSpaceOnUse" x="340" y="860" width="680" height="300">
+          <rect x="340" y="860" width="680" height="300" fill="#fff"></rect>
+          <g filter="url(#anillo-difuso)">
+            <polygon points="340,1082 860,991 860,860 340,860" fill="#000"></polygon>
+            <polygon points="860,991 1020,963 1020,860 860,860" fill="#777"></polygon>
+          </g>
+        </mask>
+      </defs>
+      <g mask="url(#anillo-detras)">
+        <g transform="rotate(-10 700 1019)" filter="url(#anillo-halo)" class="fill-none">
+          <!-- Tubo de neón: resplandor rojo, cuerpo vino claro y centro casi blanco. -->
+          <ellipse cx="700" cy="1019" rx="270" ry="60" class="stroke-rojo-ascii opacity-40" stroke-width="16"></ellipse>
+          <ellipse cx="700" cy="1019" rx="270" ry="60" class="stroke-vino-claro" stroke-width="5"></ellipse>
+          <ellipse cx="700" cy="1019" rx="270" ry="60" class="stroke-(--anillo-luz)" stroke-width="1.6"></ellipse>
+          <!-- Destellos que recorren el aro. -->
+          <ellipse cx="700" cy="1019" rx="270" ry="60" pathLength="100" stroke-dasharray="12 38" stroke-linecap="round" class="animate-anillo-gira stroke-(--anillo-luz)" stroke-width="4"></ellipse>
+          <ellipse cx="700" cy="1019" rx="270" ry="60" pathLength="100" stroke-dasharray="4 21" stroke-linecap="round" class="animate-anillo-gira-lento stroke-crema opacity-80" stroke-width="2.5"></ellipse>
+          <!-- Banda interior de puntos, como en la referencia. -->
+          <ellipse cx="700" cy="1019" rx="250" ry="52" pathLength="100" stroke-dasharray="0.6 2.4" stroke-linecap="round" class="animate-anillo-gira-lento stroke-(--anillo-luz) opacity-70" stroke-width="3"></ellipse>
+        </g>
+      </g>
+    </svg>
   </div>
 
   <div class="flex flex-1 items-start justify-between gap-10 pt-[calc(var(--u)*9.1)]">
     <div class="relative z-3 min-w-[280px] flex-[0_1_calc(var(--u)*25)] animate-hero-from-left animate-delay-600">
+      <!--
+        Al terminar el efecto del fantasma (MenuFlotante.astro), las letras suben una por una al menú
+        flotante, junto al símbolo (html[data-logo=vuelo|menu]); al volver arriba (data-logo=regreso)
+        bajan a su sitio.
+      -->
       <h1
         id="hero-title"
         class="m-0 font-display text-[max(34px,calc(var(--u)*3.4))] leading-[0.95] font-semibold tracking-[0.01em] uppercase"
       >
-        <span class="text-vino-claro">Prime</span> Code
+        <span class="sr-only">Prime Code</span>
+        <!-- Letra por letra para que cada una pueda volar al menú (las copias las anima el script). -->
+        <span
+          aria-hidden="true"
+          class="in-data-[logo=menu]:invisible in-data-[logo=regreso]:invisible in-data-[logo=vuelo]:invisible"
+        >
+          {
+            palabrasLogo.map((palabra, i) => (
+              <>
+                {i > 0 && ' '}
+                <span class={palabra.clase}>
+                  {[...palabra.texto].map((letra, j) => (
+                    <span
+                      data-letra-hero
+                      data-neon={palabra.neon[j] ? '' : undefined}
+                      class:list={['inline-block', palabra.neon[j] && ['animate-neon-enciende', palabra.neon[j]]]}
+                    >
+                      {letra}
+                    </span>
+                  ))}
+                </span>
+              </>
+            ))
+          }
+        </span>
       </h1>
       <p class="mt-[calc(var(--u)*1.75)] text-[max(14px,calc(var(--u)*0.93))] leading-normal font-light">
         Un negocio profesional merece<br />
@@ -85,7 +231,8 @@ const hilos = (hilosSvg.match(/<path class="hilo"[^>]*\/>/g) ?? []).join('');
       </p>
       <a
         href="#contacto"
-        class="group mt-[calc(var(--u)*1.45)] inline-flex h-[max(52px,calc(var(--u)*4.63))] items-center gap-[calc(var(--u)*1.27)] rounded bg-celeste pr-[calc(var(--u)*1.75)] pl-[calc(var(--u)*1.85)] text-[max(15px,calc(var(--u)*1.16))] font-semibold text-cacao focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste"
+        data-guino-boton
+        class="group mt-[calc(var(--u)*1.45)] inline-flex h-[max(52px,calc(var(--u)*4.63))] items-center gap-[calc(var(--u)*1.27)] rounded bg-celeste pr-[calc(var(--u)*1.75)] pl-[calc(var(--u)*1.85)] text-[max(15px,calc(var(--u)*1.16))] font-semibold text-cacao focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste transition-[filter] duration-200 ease-in-out hover:brightness-110"
       >
         Cotizar
         <svg
@@ -103,7 +250,22 @@ const hilos = (hilosSvg.match(/<path class="hilo"[^>]*\/>/g) ?? []).join('');
 
     <div class="relative z-3 flex min-w-[280px] flex-[0_1_calc(var(--u)*38)] flex-col items-end">
       <p data-hilo="hero-titulo" class="m-0 bg-linear-to-r/srgb from-vino-claro/25 from-0% via-vino-claro/75 via-16% to-crema to-35% bg-clip-text text-right font-display text-[max(36px,calc(var(--u)*6.6))] leading-[0.92] font-semibold text-transparent uppercase animate-hero-from-right animate-delay-600">
-        Sistemas<br />hechos<br />a medida
+        {
+          lineasTitulo.map((linea, i) => (
+            <>
+              {i > 0 && <br />}
+              {[...linea.texto].map((letra, j) =>
+                linea.neon[j] ? (
+                  <span data-neon class:list={['inline-block animate-neon-enciende', linea.neon[j]]}>
+                    {letra}
+                  </span>
+                ) : (
+                  letra
+                ),
+              )}
+            </>
+          ))
+        }
       </p>
       <p class="mt-[calc(var(--u)*2.4)] w-[max(240px,calc(var(--u)*15.7))] text-[max(14px,calc(var(--u)*0.93))] leading-normal font-light animate-hero-fade animate-delay-1200">
         Entendemos cómo trabaja tu empresa y construimos el sistema que la ordena, con procesos definidos de principio a fin.
@@ -140,13 +302,33 @@ const hilos = (hilosSvg.match(/<path class="hilo"[^>]*\/>/g) ?? []).join('');
     <div data-hilo="hero-confian" class="relative z-3 flex h-[max(64px,calc(var(--u)*6.25))] items-center gap-[calc(var(--u)*1.16)] rounded border border-crema/28 bg-crema/4 pr-[calc(var(--u)*1.27)] pl-[calc(var(--u)*1.39)] backdrop-blur-[20px] animate-hero-rise animate-delay-1250">
       <span class="text-[max(14px,calc(var(--u)*1.16))] whitespace-nowrap">Confían en nosotros</span>
       <span class="flex items-center">
-        <span title="Conaea" class="relative z-1 flex size-[max(36px,calc(var(--u)*3.1))] items-center justify-start rounded bg-vino pl-[max(5px,calc(var(--u)*0.45))] font-mono text-[max(11px,calc(var(--u)*0.87))] font-medium shadow-[0_0_0_2px_#2c171b]">CN</span>
-        <span title="Alcanfest" class="relative z-2 -ml-[max(18px,calc(var(--u)*1.55))] flex size-[max(36px,calc(var(--u)*3.1))] items-center justify-start rounded bg-[#5a1522] pl-[max(5px,calc(var(--u)*0.45))] font-mono text-[max(11px,calc(var(--u)*0.87))] font-medium shadow-[0_0_0_2px_#2c171b]">AF</span>
-        <span title="Infierno Verde" class="relative z-3 -ml-[max(18px,calc(var(--u)*1.55))] flex size-[max(36px,calc(var(--u)*3.1))] items-center justify-start rounded bg-[#3a1a20] pl-[max(5px,calc(var(--u)*0.45))] font-mono text-[max(11px,calc(var(--u)*0.87))] font-medium shadow-[0_0_0_2px_#2c171b]">IV</span>
+        {
+          fichasClientes.map((ficha, i) => (
+            <span
+              title={ficha.nombre}
+              class:list={[
+                'relative flex size-[max(36px,calc(var(--u)*3.1))] items-center justify-center overflow-hidden rounded bg-crema p-[max(4px,calc(var(--u)*0.35))] shadow-[0_0_0_2px_#2c171b]',
+                ficha.capa,
+                { '-ml-[max(11px,calc(var(--u)*0.95))]': i > 0 },
+              ]}
+            >
+              <Image
+                src={ficha.logo}
+                alt={ficha.nombre}
+                widths={[48, 96]}
+                sizes="48px"
+                format="webp"
+                quality={90}
+                class:list={['block size-full', ficha.encaje]}
+              />
+            </span>
+          ))
+        }
         <a
           href="#clientes"
           aria-label="Ver clientes"
-          class="relative z-4 -ml-[max(18px,calc(var(--u)*1.55))] flex size-[max(44px,calc(var(--u)*3.47))] items-center justify-center rounded bg-celeste text-cacao shadow-[0_0_0_2px_#2c171b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste"
+          data-destello
+          class="relative z-4 -ml-[max(11px,calc(var(--u)*0.95))] flex size-[max(44px,calc(var(--u)*3.47))] items-center justify-center rounded bg-celeste text-cacao shadow-[0_0_0_2px_#2c171b] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M7 17L17 7M9 7h8v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
@@ -156,6 +338,20 @@ const hilos = (hilosSvg.match(/<path class="hilo"[^>]*\/>/g) ?? []).join('');
     </div>
   </div>
 </section>
+
+<script>
+  // Botón de "Confían en nosotros": las luces del cabello se reúnen, la esfera rebota y un destello revela Clientes (src/scripts/destello.ts).
+  import '../../scripts/destello';
+  // Botón "Cotizar": la modelo guiña un ojo antes de ir a Contacto (src/scripts/guino.ts).
+  import '../../scripts/guino';
+  // Entrada del retrato con falla digital (franjas estiradas) antes del neón (src/scripts/retrato-falla.ts).
+  import '../../scripts/retrato-falla';
+</script>
+
+<script>
+  // Letras de neón de "Prime Code": fallas al azar con chispazo eléctrico (src/scripts/neon.ts).
+  import '../../scripts/neon';
+</script>
 
 <script>
   // GSAP se importa de forma estática para que el navegador lo descargue desde el inicio, en paralelo
@@ -376,8 +572,9 @@ const hilos = (hilosSvg.match(/<path class="hilo"[^>]*\/>/g) ?? []).join('');
     }
 
     window.addEventListener('hilo:fusion', (evento) => {
-      const { progreso, punto: fin } = (evento as CustomEvent<{ progreso: number; punto: { x: number; y: number } }>)
-        .detail;
+      const { progreso, punto: fin, fluido } = (
+        evento as CustomEvent<{ progreso: number; punto: { x: number; y: number }; fluido?: boolean }>
+      ).detail;
 
       if (progreso <= 0) {
         window.dispatchEvent(new CustomEvent('hilo:reunido', { detail: 0 }));
@@ -451,7 +648,8 @@ const hilos = (hilosSvg.match(/<path class="hilo"[^>]*\/>/g) ?? []).join('');
       fusion.forEach(({ luz, x, y, opacidad, curva, amplitud, ondas, fase, retraso, llegada }) => {
         // Avance propio: sale con su retraso y llega en su propio momento; se apaga al tocar la unión.
         const local = Math.min(1, Math.max(0, (progreso - retraso) / (llegada - retraso)));
-        const viaje = gsap.parseEase('power1.inOut')(local);
+        // Con `fluido` (botón de Clientes, src/scripts/destello.ts) la luz acelera hasta el punto sin frenar.
+        const viaje = gsap.parseEase(fluido ? 'power2.in' : 'power1.inOut')(local);
         const desvanecer = Math.min(1, Math.max(0, (progreso - llegada + ventana) / ventana));
         // Giro: al inicio la estela se endereza desde la curva del mechón hacia la trayectoria.
         const giro = gsap.parseEase('power2.inOut')(Math.min(1, local / AJUSTES.giro));

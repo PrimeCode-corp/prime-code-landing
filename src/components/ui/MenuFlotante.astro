@@ -1,0 +1,268 @@
+---
+// Menú flotante: franja transparente (vidrio esmerilado) a todo lo ancho en la parte superior.
+// Aparece cuando termina el efecto del fantasma (el Hero se suelta y la página empieza a desplazarse).
+// El símbolo del logo ya está arriba (Header) y el menú lo toma en el mismo lugar; las letras de
+// "Prime Code" salen del Hero una por una y suben a su lado. Al volver arriba, bajan en orden inverso.
+//
+// Estados en <html>:
+//   data-menu-flotante="si"                  → menú visible.
+//   data-logo="hero|vuelo|menu|regreso"      → dónde está el logotipo; en "vuelo" y "regreso" las letras
+//                                              las dibujan copias que se animan (ver Hero.astro).
+//   data-menu-tono="oscuro|claro"            → fondo que hay debajo del menú: cambia el color del texto
+//                                              (zonas oscuras marcadas con data-hilo-oscuro).
+//
+// Sin la esfera (móvil) aparece al pasar la mitad del Hero. Sin JS no se muestra (el Header y el
+// lockup del Hero siguen en su sitio). Con movimiento reducido, las letras no vuelan.
+import { Image } from 'astro:assets';
+import primeCodeSymbol from '../../assets/prime-code-logo.png';
+import NavPrincipal from './NavPrincipal.astro';
+
+const palabrasLogo = [
+  { texto: 'Prime', clase: 'text-vino-claro in-data-[menu-tono=claro]:text-vino' },
+  { texto: 'Code', clase: '' },
+];
+---
+
+<!--
+  Mismo alto que el Header y símbolo en el mismo lugar: al aparecer, el símbolo del Header se cambia por
+  este sin que se note y solo se desvanecen el fondo de vidrio, el menú y el botón.
+-->
+<div
+  data-menu-flotante
+  class="section-frame invisible fixed inset-x-0 top-0 isolate z-40 flex h-[max(64px,calc(var(--u)*5.7))] items-center justify-between gap-x-8 text-crema transition-[visibility,color] duration-600 in-data-[menu-flotante=si]:visible in-data-[menu-tono=claro]:text-cacao"
+>
+  <!-- Fondo: vidrio esmerilado casi transparente; más claro sobre las secciones crema. -->
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 -z-1 border-b border-crema/10 bg-cacao/25 opacity-0 backdrop-blur-[14px] backdrop-saturate-150 transition-[opacity,background-color,border-color] duration-600 ease-brand in-data-[menu-flotante=si]:opacity-100 in-data-[menu-tono=claro]:border-cacao/10 in-data-[menu-tono=claro]:bg-crema/55"
+  ></div>
+
+  <a
+    href="#inicio"
+    class="flex items-center gap-[max(10px,calc(var(--u)*1))] rounded font-display text-[max(20px,calc(var(--u)*1.6))] leading-[0.95] font-semibold tracking-[0.01em] uppercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste"
+  >
+    <span class="sr-only">Prime Code, inicio</span>
+    <Image
+      src={primeCodeSymbol}
+      alt=""
+      widths={[80, 160]}
+      sizes="70px"
+      format="webp"
+      quality={100}
+      loading="eager"
+      class="block h-[max(26px,calc(var(--u)*2.2))] w-auto"
+    />
+    <!-- Cada letra es el destino de una letra que sube desde el Hero; se ven cuando terminan de llegar. -->
+    <span aria-hidden="true" class="invisible in-data-[logo=menu]:visible">
+      {palabrasLogo.map((palabra, i) => (
+        <>
+          {i > 0 && ' '}
+          <span class={palabra.clase}>
+            {[...palabra.texto].map((letra) => (
+              <span data-letra-menu class="inline-block">
+                {letra}
+              </span>
+            ))}
+          </span>
+        </>
+      ))}
+    </span>
+  </a>
+
+  <div class="flex items-center gap-x-[calc(var(--u)*2.4)] opacity-0 transition-opacity duration-600 ease-brand in-data-[menu-flotante=si]:opacity-100">
+    <!-- Sobre fondo claro, el hover pasa a vino (celeste nunca como texto sobre crema). -->
+    <NavPrincipal class="text-[max(14px,calc(var(--u)*0.98))] max-lg:hidden in-data-[menu-tono=claro]:[&_a:hover]:text-vino" />
+    <a
+      href="#contacto"
+      class="inline-flex h-[max(36px,calc(var(--u)*2.8))] items-center rounded bg-celeste px-[max(16px,calc(var(--u)*1.3))] text-[max(14px,calc(var(--u)*0.98))] font-semibold text-cacao focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-celeste transition-[filter] duration-200 ease-in-out hover:brightness-110"
+    >
+      Cotizar
+    </a>
+  </div>
+</div>
+
+<script>
+  const AJUSTES = {
+    duracion: 750, //   ms que tarda cada letra en subir (o bajar) entre el Hero y el menú
+    escalon: 45, //     ms entre la salida de una letra y la siguiente
+    soltar: 0.5, //     sin la esfera: fracción del alto del Hero desde la que se muestra el menú
+  };
+
+  const raiz = document.documentElement;
+  const menu = document.querySelector<HTMLElement>('[data-menu-flotante]');
+  const hero = document.getElementById('inicio');
+  const letrasHero = [...document.querySelectorAll<HTMLElement>('[data-letra-hero]')];
+  const letrasMenu = [...document.querySelectorAll<HTMLElement>('[data-letra-menu]')];
+  const escenario = document.querySelector<HTMLElement>('[data-hilo-escenario]');
+  const escena = document.querySelector<HTMLElement>('[data-hilo-escena]');
+
+  if (menu && hero && letrasHero.length && letrasHero.length === letrasMenu.length) {
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    let vuelo: { copias: HTMLElement[]; animaciones: Animation[] } | null = null;
+
+    /**
+     * Scroll en el que termina el efecto: con la esfera activa, cuando el Hero deja de estar fijo
+     * (fusión + bajada del fantasma, ver hilo.ts); si no, a mitad del Hero.
+     */
+    const umbral = () => {
+      const fijo = escenario && escena ? escenario.offsetHeight - escena.offsetHeight : 0;
+      return raiz.dataset.hiloFusion === 'si' && fijo > 0 ? fijo : hero.offsetHeight * AJUSTES.soltar;
+    };
+
+    const enPantalla = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
+    };
+
+    function cancelarVuelo() {
+      vuelo?.animaciones.forEach((a) => a.cancel());
+      vuelo?.copias.forEach((c) => c.remove());
+      vuelo = null;
+    }
+
+    /** Caja de una letra del menú en su posición final (el menú puede estar entrando o saliendo). */
+    function cajaMenu(letra: HTMLElement) {
+      const r = letra.getBoundingClientRect();
+      const desplazado = menu!.getBoundingClientRect().top; // 0 cuando el menú está en su sitio
+      return new DOMRect(r.left, r.top - desplazado, r.width, r.height);
+    }
+
+    /**
+     * Copia de cada letra que viaja de `origen` a `destino` con un pequeño arco: se despega
+     * inclinándose y con un leve desenfoque de movimiento, y se asienta en su lugar.
+     * `subir` indica el sentido (para el orden del escalonado y la inclinación).
+     */
+    function volar(
+      origen: DOMRect[],
+      destino: DOMRect[],
+      molde: HTMLElement[],
+      subir: boolean,
+      alTerminar: () => void,
+    ) {
+      cancelarVuelo();
+      const copias: HTMLElement[] = [];
+      const animaciones: Animation[] = [];
+      const n = molde.length;
+
+      molde.forEach((letra, i) => {
+        const estilo = getComputedStyle(letra);
+        const copia = document.createElement('span');
+        copia.textContent = letra.textContent;
+        copia.setAttribute('aria-hidden', 'true');
+        Object.assign(copia.style, {
+          position: 'fixed',
+          left: `${origen[i].left}px`,
+          top: `${origen[i].top}px`,
+          margin: '0',
+          zIndex: '50',
+          pointerEvents: 'none',
+          transformOrigin: '0 0',
+          willChange: 'transform, filter',
+          whiteSpace: 'pre',
+          fontFamily: estilo.fontFamily,
+          fontSize: estilo.fontSize,
+          fontWeight: estilo.fontWeight,
+          lineHeight: estilo.lineHeight,
+          letterSpacing: estilo.letterSpacing,
+          textTransform: estilo.textTransform,
+          color: estilo.color,
+        });
+        document.body.append(copia);
+        copias.push(copia);
+
+        const dx = destino[i].left - origen[i].left;
+        const dy = destino[i].top - origen[i].top;
+        const s = destino[i].height / origen[i].height;
+        const giro = subir ? -10 : 8;
+        const a = copia.animate(
+          [
+            { transform: 'translate(0, 0) scale(1) rotate(0deg)', filter: 'blur(0)' },
+            {
+              transform: `translate(${dx * 0.12}px, ${dy * 0.35}px) scale(${1 + (s - 1) * 0.4}) rotate(${giro}deg)`,
+              filter: 'blur(1.2px)',
+              offset: 0.35,
+            },
+            { transform: `translate(${dx}px, ${dy}px) scale(${s}) rotate(0deg)`, filter: 'blur(0)' },
+          ],
+          {
+            duration: AJUSTES.duracion,
+            delay: (subir ? i : n - 1 - i) * AJUSTES.escalon,
+            easing: 'cubic-bezier(0.65, 0, 0.25, 1)',
+            fill: 'both',
+          },
+        );
+        animaciones.push(a);
+      });
+
+      const actual = { copias, animaciones };
+      vuelo = actual;
+      Promise.all(animaciones.map((a) => a.finished))
+        .then(() => {
+          if (vuelo !== actual) return;
+          alTerminar();
+          cancelarVuelo();
+        })
+        .catch(() => {}); // cancelado por un vuelo nuevo
+    }
+
+    function mostrar() {
+      visible = true;
+      raiz.dataset.menuFlotante = 'si';
+      actualizarTono();
+      if (reducido.matches || !enPantalla(hero!) || !enPantalla(letrasHero[0])) {
+        cancelarVuelo();
+        raiz.dataset.logo = 'menu';
+        return;
+      }
+      const origen = letrasHero.map((l) => l.getBoundingClientRect());
+      const destino = letrasMenu.map(cajaMenu);
+      raiz.dataset.logo = 'vuelo';
+      volar(origen, destino, letrasHero, true, () => (raiz.dataset.logo = 'menu'));
+    }
+
+    function ocultar() {
+      visible = false;
+      delete raiz.dataset.menuFlotante;
+      if (reducido.matches || !enPantalla(letrasHero[0]) || raiz.dataset.logo !== 'menu') {
+        cancelarVuelo();
+        raiz.dataset.logo = 'hero';
+        return;
+      }
+      const origen = letrasMenu.map(cajaMenu);
+      const destino = letrasHero.map((l) => l.getBoundingClientRect());
+      raiz.dataset.logo = 'regreso';
+      volar(origen, destino, letrasMenu, false, () => (raiz.dataset.logo = 'hero'));
+    }
+
+    /** Tono del fondo justo debajo del menú. */
+    function actualizarTono() {
+      const y = menu!.offsetHeight + 2;
+      const debajo = document
+        .elementsFromPoint(window.innerWidth / 2, y)
+        .find((el) => !menu!.contains(el) && el !== raiz && el !== document.body);
+      raiz.dataset.menuTono = !debajo || debajo.closest('[data-hilo-oscuro]') ? 'oscuro' : 'claro';
+    }
+
+    let pendiente = false;
+    const revisar = () => {
+      pendiente = false;
+      const debe = window.scrollY >= umbral();
+      if (debe && !visible) mostrar();
+      else if (!debe && visible) ocultar();
+      if (visible) actualizarTono();
+    };
+    const alScroll = () => {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(revisar);
+    };
+
+    raiz.dataset.logo = 'hero';
+    window.addEventListener('scroll', alScroll, { passive: true });
+    window.addEventListener('resize', alScroll);
+    // La esfera activa el escenario fijo del Hero después de cargar: se revisa cuando cambia.
+    new MutationObserver(alScroll).observe(raiz, { attributes: true, attributeFilter: ['data-hilo-fusion'] });
+    revisar();
+  }
+</script>
