@@ -1,7 +1,7 @@
 ---
 // "Almita" de la landing: una esfera de luz (sin ojos ni partes sólidas) que nace de la fusión de las luces del cabello
-// de la modelo (Hero) y, con el scroll, viaja por la página. Tramo actual: Hero → se sienta sobre
-// "Conoce más" (Nosotros).
+// de la modelo (Hero) y, con el scroll, viaja por la página. Tramo actual: Hero → Nosotros (cruza el
+// párrafo, rebota en "Conoce más" y termina junto al botón celeste de la tarjeta).
 // Ruta y animación en src/scripts/hilo.ts; anclas marcadas con data-hilo="…" y zonas oscuras con
 // data-hilo-oscuro. Decorativo: aria-hidden y sin eventos de puntero. Con prefers-reduced-motion
 // no se muestra.
@@ -12,7 +12,7 @@
   aria-hidden="true"
   width="0"
   height="0"
-  class="group/hilo pointer-events-none absolute top-0 left-0 z-5 hidden overflow-visible opacity-0 transition-opacity duration-700 data-[listo=si]:opacity-100 in-data-[destello=si]:invisible"
+  class="group/hilo pointer-events-none absolute top-0 left-0 z-5 hidden overflow-visible data-[fijo=si]:fixed opacity-0 transition-opacity duration-700 data-[listo=si]:opacity-100 in-data-[destello=si]:invisible"
 >
   <defs>
     <!--
@@ -22,8 +22,16 @@
       --hilo-color en Hero.astro) que se apaga en rojo-ascii; vino-claro sobre crema.
     -->
     <radialGradient id="hilo-luz-oscuro">
-      <stop offset="0" stop-opacity="1.000" class="[stop-color:color-mix(in_srgb,var(--color-crema)_65%,var(--color-rojo-ascii))]"></stop>
-      <stop offset="0.0625" stop-opacity="0.971" class="[stop-color:color-mix(in_srgb,var(--color-crema)_65%,var(--color-rojo-ascii))]"></stop>
+      <stop
+        offset="0"
+        stop-opacity="1.000"
+        class="[stop-color:color-mix(in_srgb,var(--color-crema)_65%,var(--color-rojo-ascii))]"
+      ></stop>
+      <stop
+        offset="0.0625"
+        stop-opacity="0.971"
+        class="[stop-color:color-mix(in_srgb,var(--color-crema)_65%,var(--color-rojo-ascii))]"
+      ></stop>
       <stop offset="0.125" stop-opacity="0.914" class="[stop-color:var(--color-rojo-ascii)]"></stop>
       <stop offset="0.1875" stop-opacity="0.840" class="[stop-color:var(--color-rojo-ascii)]"></stop>
       <stop offset="0.25" stop-opacity="0.755" class="[stop-color:var(--color-rojo-ascii)]"></stop>
@@ -41,8 +49,16 @@
       <stop offset="1" stop-opacity="0.000" class="[stop-color:var(--color-rojo-ascii)]"></stop>
     </radialGradient>
     <radialGradient id="hilo-luz-claro">
-      <stop offset="0" stop-opacity="1.000" class="[stop-color:color-mix(in_srgb,var(--color-vino-claro)_45%,white)]"></stop>
-      <stop offset="0.0625" stop-opacity="0.971" class="[stop-color:color-mix(in_srgb,var(--color-vino-claro)_45%,white)]"></stop>
+      <stop
+        offset="0"
+        stop-opacity="1.000"
+        class="[stop-color:color-mix(in_srgb,var(--color-vino-claro)_45%,white)]"
+      ></stop>
+      <stop
+        offset="0.0625"
+        stop-opacity="0.971"
+        class="[stop-color:color-mix(in_srgb,var(--color-vino-claro)_45%,white)]"
+      ></stop>
       <stop offset="0.125" stop-opacity="0.914" class="[stop-color:var(--color-vino-claro)]"></stop>
       <stop offset="0.1875" stop-opacity="0.840" class="[stop-color:var(--color-vino-claro)]"></stop>
       <stop offset="0.25" stop-opacity="0.755" class="[stop-color:var(--color-vino-claro)]"></stop>
@@ -61,14 +77,22 @@
     </radialGradient>
     <!-- Cola: sale del centro con el ancho de la parte brillante y se apaga de forma continua hasta la punta. -->
     <linearGradient id="hilo-cola-oscuro" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-opacity="0.85" class="[stop-color:color-mix(in_srgb,var(--color-crema)_65%,var(--color-rojo-ascii))]"></stop>
+      <stop
+        offset="0"
+        stop-opacity="0.85"
+        class="[stop-color:color-mix(in_srgb,var(--color-crema)_65%,var(--color-rojo-ascii))]"
+      ></stop>
       <stop offset="0.25" stop-opacity="0.55" class="[stop-color:var(--color-rojo-ascii)]"></stop>
       <stop offset="0.5" stop-opacity="0.28" class="[stop-color:var(--color-rojo-ascii)]"></stop>
       <stop offset="0.75" stop-opacity="0.1" class="[stop-color:var(--color-rojo-ascii)]"></stop>
       <stop offset="1" stop-opacity="0" class="[stop-color:var(--color-rojo-ascii)]"></stop>
     </linearGradient>
     <linearGradient id="hilo-cola-claro" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-opacity="0.85" class="[stop-color:color-mix(in_srgb,var(--color-vino-claro)_45%,white)]"></stop>
+      <stop
+        offset="0"
+        stop-opacity="0.85"
+        class="[stop-color:color-mix(in_srgb,var(--color-vino-claro)_45%,white)]"
+      ></stop>
       <stop offset="0.25" stop-opacity="0.55" class="[stop-color:var(--color-vino-claro)]"></stop>
       <stop offset="0.5" stop-opacity="0.28" class="[stop-color:var(--color-vino-claro)]"></stop>
       <stop offset="0.75" stop-opacity="0.1" class="[stop-color:var(--color-vino-claro)]"></stop>
@@ -77,32 +101,83 @@
     <filter id="hilo-difuso" x="-100%" y="-100%" width="300%" height="300%">
       <feGaussianBlur stdDeviation="2.2"></feGaussianBlur>
     </filter>
+    <!--
+      Luces del fraccionamiento (las dibuja hilo.ts): cada una es una sola forma de cometa, sin cabeza ni
+      cola separadas. El degradado va de la punta delantera (arriba) a la punta de la cola (abajo): brilla
+      al frente y se apaga de forma continua. Dos desenfoques: el del brillo central y el del resplandor.
+    -->
+    <linearGradient id="hilo-cometa" x1="0" y1="0" x2="0" y2="1">
+      <stop
+        offset="0"
+        stop-opacity="1"
+        class="[stop-color:color-mix(in_srgb,var(--color-vino-claro)_45%,white)]"
+      ></stop>
+      <stop
+        offset="0.1"
+        stop-opacity="0.95"
+        class="[stop-color:color-mix(in_srgb,var(--color-vino-claro)_70%,white)]"
+      ></stop>
+      <stop offset="0.22" stop-opacity="0.78" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.4" stop-opacity="0.5" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.6" stop-opacity="0.26" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="0.8" stop-opacity="0.09" class="[stop-color:var(--color-vino-claro)]"></stop>
+      <stop offset="1" stop-opacity="0" class="[stop-color:var(--color-vino-claro)]"></stop>
+    </linearGradient>
+    <filter id="hilo-cometa-brillo" x="-150%" y="-50%" width="400%" height="200%">
+      <feGaussianBlur stdDeviation="3"></feGaussianBlur>
+    </filter>
+    <filter id="hilo-cometa-resplandor" x="-150%" y="-50%" width="400%" height="200%">
+      <feGaussianBlur stdDeviation="9"></feGaussianBlur>
+    </filter>
   </defs>
 
   <!-- Ruta invisible por la que viaja la esfera (la crea el script). -->
   <g data-hilo-estela></g>
 
-  <g data-hilo-chispa>
-    <!-- Crece durante la fusión con las luces del cabello (escala desde hilo.ts). -->
-    <g data-hilo-nucleo>
-      <!-- Vaivén continuo, como si flotara; se detiene cuando está sentada. -->
-      <g class="animate-hilo-flota group-data-[sentado=si]/hilo:animate-none">
-        <!-- Rabito: el script lo muestra solo en movimiento, apuntando al lado contrario del avance. -->
-        <g data-hilo-cola opacity="0">
-          <g filter="url(#hilo-difuso)" class="origin-top animate-hilo-cola [transform-box:fill-box]">
-            <path d="M-13 0 C-13 20 -5 42 0 66 C5 42 13 20 13 0 Z" fill="url(#hilo-cola-oscuro)" class="transition-opacity duration-500 group-data-[tono=claro]/hilo:opacity-0"></path>
-            <path d="M-13 0 C-13 20 -5 42 0 66 C5 42 13 20 13 0 Z" fill="url(#hilo-cola-claro)" class="opacity-0 transition-opacity duration-500 group-data-[tono=claro]/hilo:opacity-100"></path>
-          </g>
-        </g>
+  <!--
+    Luces en que se fracciona la esfera al final del recorrido (las crea y mueve hilo.ts): cometas de
+    luz de una sola pieza que viajan hasta el nuevo punto de reunión.
+  -->
+  <g data-hilo-fragmentos></g>
 
-        <!-- Cuerpo: al sentarse se aplasta un poco (origen en la base). -->
-        <g
-          class="origin-bottom transition-[scale] duration-500 ease-brand [transform-box:fill-box] group-data-[sentado=si]/hilo:scale-x-[1.08] group-data-[sentado=si]/hilo:scale-y-[0.9]"
-        >
-          <!-- Luz: respira suavemente. -->
-          <g class="origin-center animate-hilo-respira [transform-box:fill-box]">
-            <circle r="48" fill="url(#hilo-luz-oscuro)" class="transition-opacity duration-500 group-data-[tono=claro]/hilo:opacity-0"></circle>
-            <circle r="48" fill="url(#hilo-luz-claro)" class="opacity-0 transition-opacity duration-500 group-data-[tono=claro]/hilo:opacity-100"></circle>
+  <g data-hilo-chispa>
+    <!-- La esfera en sí: al final del recorrido hilo.ts la encoge y la apaga cuando se fracciona en luces. -->
+    <g data-hilo-estallido>
+      <!-- Crece durante la fusión con las luces del cabello (escala desde hilo.ts). -->
+      <g data-hilo-nucleo>
+        <!-- Vaivén continuo, como si flotara. -->
+        <g class="animate-hilo-flota">
+          <!-- Rabito: el script lo muestra solo en movimiento, apuntando al lado contrario del avance. -->
+          <g data-hilo-cola opacity="0">
+            <g filter="url(#hilo-difuso)" class="origin-top animate-hilo-cola [transform-box:fill-box]">
+              <path
+                d="M-13 0 C-13 20 -5 42 0 66 C5 42 13 20 13 0 Z"
+                fill="url(#hilo-cola-oscuro)"
+                class="transition-opacity duration-500 group-data-[tono=claro]/hilo:opacity-0"
+              ></path>
+              <path
+                d="M-13 0 C-13 20 -5 42 0 66 C5 42 13 20 13 0 Z"
+                fill="url(#hilo-cola-claro)"
+                class="opacity-0 transition-opacity duration-500 group-data-[tono=claro]/hilo:opacity-100"
+              ></path>
+            </g>
+          </g>
+
+          <!-- Cuerpo: al rebotar en "Conoce más" se aplasta un instante (origen en la base). -->
+          <g class="origin-bottom transition-[scale] duration-200 ease-brand [transform-box:fill-box] group-data-[sentado=si]/hilo:scale-x-[1.15] group-data-[sentado=si]/hilo:scale-y-[0.82]">
+            <!-- Luz: respira suavemente. -->
+            <g class="origin-center animate-hilo-respira [transform-box:fill-box]">
+              <circle
+                r="48"
+                fill="url(#hilo-luz-oscuro)"
+                class="transition-opacity duration-500 group-data-[tono=claro]/hilo:opacity-0"
+              ></circle>
+              <circle
+                r="48"
+                fill="url(#hilo-luz-claro)"
+                class="opacity-0 transition-opacity duration-500 group-data-[tono=claro]/hilo:opacity-100"
+              ></circle>
+            </g>
           </g>
         </g>
       </g>

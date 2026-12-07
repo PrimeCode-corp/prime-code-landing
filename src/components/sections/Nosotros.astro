@@ -14,36 +14,55 @@ const bars = [
 <section
   id="nosotros"
   data-reveal
-  class="section-frame screen-section flex flex-col gap-[calc(var(--u)*6.9)] bg-crema py-[calc(var(--u)*13.8)] leading-[normal] text-cacao"
+  class="section-frame screen-section relative top-0 flex flex-col in-data-[hilo-fusion=si]:sticky gap-[calc(var(--u)*6.9)] bg-crema py-[calc(var(--u)*13.8)] leading-[normal] text-cacao"
 >
-  <p data-hilo="nosotros-parrafo" class="m-0 max-w-[calc(var(--u)*69.2)] text-justify text-display-md leading-[1.08] font-normal tracking-[-0.01em] animate-nosotros-fade-up animate-delay-200">
-    En <span class="font-display font-semibold text-vino">Prime Code</span> creemos que un buen sistema no se nota: simplemente hace que todo funcione. Entendemos cómo opera tu negocio y lo convertimos en webs, plataformas y herramientas a medida que ordenan tu día a día.
+  <p
+    data-hilo="nosotros-parrafo"
+    class="m-0 max-w-[calc(var(--u)*69.2)] text-justify text-display-md leading-[1.08] font-normal tracking-[-0.01em] animate-nosotros-fade-up animate-delay-200"
+  >
+    En <span class="font-display font-semibold text-vino">Prime Code</span> creemos que un buen sistema no se nota:
+    simplemente hace que todo funcione. Entendemos cómo opera tu negocio y lo convertimos en webs, plataformas y
+    herramientas a medida que ordenan tu día a día.
   </p>
 
   <div class="flex flex-wrap items-end gap-[calc(var(--u)*2.31)]">
-    <a
-      href="#"
-      class="inline-flex flex-[1_1_240px] items-center gap-[calc(var(--u)*1.04)] self-end pb-[calc(var(--u)*0.4)] text-[max(14px,calc(var(--u)*1.27))] font-normal tracking-[0.04em] text-cacao uppercase no-underline animate-nosotros-fade animate-delay-300 hover:text-vino focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vino"
-    >
-      <!-- El hilo de la landing recorre esta flecha: el <span> permite medirla (src/scripts/hilo.ts). -->
-      <span data-hilo="nosotros-conoce" class="inline-flex">
+    <!--
+      "Conoce más": mismo botón que "Cotizar" del Hero (alto, relleno, tipografía y flecha) en versión
+      fantasma: sin fondo ni borde. Al pasar el cursor (o cuando la esfera de la landing rebota en
+      él, data-hilo-rebote=si desde src/scripts/hilo.ts) se rellena de celeste y la flecha se corre a la
+      derecha, como en "Cotizar".
+    -->
+    <div class="flex flex-[1_1_240px] self-end animate-nosotros-fade animate-delay-300">
+      <a
+        href="#"
+        data-hilo-boton
+        data-hilo="nosotros-boton"
+        class="group/conoce inline-flex h-[max(52px,calc(var(--u)*4.63))] items-center gap-[calc(var(--u)*1.27)] rounded pr-[calc(var(--u)*1.75)] pl-[calc(var(--u)*1.85)] text-[max(15px,calc(var(--u)*1.16))] font-semibold text-cacao no-underline transition-colors duration-300 ease-brand hover:bg-celeste focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vino data-[hilo-rebote=si]:bg-celeste"
+      >
+        <span data-hilo="nosotros-conoce-texto">Descubre</span>
         <svg
-          width="100"
-          height="8"
-          viewBox="0 0 100 8"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
           fill="none"
           aria-hidden="true"
-          class="h-auto w-[max(56px,calc(var(--u)*5.8))] origin-left animate-nosotros-draw animate-delay-400"
+          class="h-auto w-[max(18px,calc(var(--u)*1.39))] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[ease] motion-safe:group-hover/conoce:translate-x-1 motion-safe:group-data-[hilo-rebote=si]/conoce:translate-x-1"
         >
-          <path d="M0 4h98M95 1.5l3 2.5-3 2.5" class="stroke-cacao" stroke-width="1" />
+          <path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" />
         </svg>
-      </span>
-      Conoce más
-    </a>
+      </a>
+    </div>
 
-    <div data-hilo-oscuro data-hilo="nosotros-tarjeta" class="relative flex aspect-511/363 min-w-[280px] flex-[0_1_calc(var(--u)*29.6)] items-end rounded bg-cacao p-[calc(var(--u)*1.8)] text-crema animate-nosotros-fade-up animate-delay-350">
+    <div
+      data-hilo-oscuro
+      data-hilo="nosotros-tarjeta"
+      class="relative flex aspect-511/363 min-w-[280px] flex-[0_1_calc(var(--u)*29.6)] items-end rounded bg-cacao p-[calc(var(--u)*1.8)] text-crema animate-nosotros-fade-up animate-delay-350"
+    >
       <!-- Esquina recortada: su color (crema) debe coincidir con el fondo de la sección. -->
-      <span aria-hidden="true" class="absolute top-0 left-0 size-[max(60px,calc(var(--u)*4.3))] rounded-br bg-crema"></span>
+      <span
+        aria-hidden="true"
+        class="absolute top-0 left-0 size-[max(60px,calc(var(--u)*4.3))] rounded-br bg-crema"
+      ></span>
       <span
         aria-hidden="true"
         class="absolute top-0 left-[max(60px,calc(var(--u)*4.3))] size-1 bg-[radial-gradient(circle_4px_at_100%_100%,var(--color-cacao)_96%,var(--color-crema)_100%)]"
@@ -78,9 +97,18 @@ const bars = [
           <path d="M7 17L17 7M9 7h8v8" class="stroke-cacao" stroke-width="1.8" stroke-linecap="square" />
         </svg>
       </a>
-      <p class="m-0 text-[max(14px,calc(var(--u)*1.27))] leading-[1.35] font-light">
-        No entregamos un programa y desaparecemos: te acompañamos desde el primer levantamiento de requerimientos hasta el soporte después del lanzamiento. De una web corporativa a una plataforma de entradas para miles de personas.
-      </p>
+      <!--
+        Con la esfera de la landing activa (src/scripts/hilo.ts), al inicio solo se ve la primera frase, abajo;
+        cuando la vista se acerca a las tarjetas sube y la segunda aparece debajo. Sin la esfera (móvil, sin
+        JS o con movimiento reducido) se ven las dos, tal como están aquí.
+      -->
+      <div class="flex flex-col gap-[calc(var(--u)*0.7)] text-[max(20px,calc(var(--u)*2.05))] leading-[1.2] font-light">
+        <!-- Ancho limitado: al inicio hilo.ts la muestra ampliada (escala) y así no se sale de la tarjeta. -->
+        <p data-hilo-frase-inicio class="m-0 max-w-[70%]">Entregamos y seguimos contigo.</p>
+        <p data-hilo-frase-resto class="m-0">
+          Te acompañamos <strong class="font-semibold">antes, durante y después</strong>.
+        </p>
+      </div>
     </div>
 
     <div
@@ -91,29 +119,43 @@ const bars = [
     >
       <div class="flex items-start justify-between font-mono text-[max(10px,calc(var(--u)*0.72))] font-medium tracking-[0.16em] text-crema/70 uppercase">
         <span>Cómo trabajamos</span>
-        <svg width="28" height="24" viewBox="0 0 28 24" aria-hidden="true" class="h-auto w-[max(22px,calc(var(--u)*1.7))] fill-crema">
-          <path d="M0 5h3.5l5 7-5 7H0l5-7z" />
-          <path d="M10 0h5l8.5 12L15 24h-5l8.5-12z" />
-        </svg>
+        <!--
+          Mientras la vista se acerca a las tarjetas, hilo.ts pone data-avanza="si" y el ícono avanza en
+          bucle hacia la derecha (el envoltorio lo recorta al salir y al volver a entrar).
+        -->
+        <span class="block overflow-clip">
+          <svg
+            data-hilo-chevron
+            width="28"
+            height="24"
+            viewBox="0 0 28 24"
+            aria-hidden="true"
+            class="block h-auto w-[max(22px,calc(var(--u)*1.7))] fill-crema data-[avanza=si]:animate-hilo-avanza"
+          >
+            <path d="M0 5h3.5l5 7-5 7H0l5-7z" />
+            <path d="M10 0h5l8.5 12L15 24h-5l8.5-12z" />
+          </svg>
+        </span>
       </div>
       <div class="flex flex-col gap-[max(6px,calc(var(--u)*0.5))]">
-        {
-          bars.map((bar) => (
-            <div
-              data-hilo-paso
-              class:list={[
-                'group/paso relative flex h-[max(30px,calc(var(--u)*2.6))] origin-left items-center transition-[translate] duration-500 ease-brand data-[hilo-estado=on]:translate-x-[max(4px,calc(var(--u)*0.4))] gap-[calc(var(--u)*0.8)] pr-[calc(var(--u)*2.2)] pl-[calc(var(--u)*1.1)] font-mono text-[max(10px,calc(var(--u)*0.78))] font-medium tracking-[0.1em] uppercase [clip-path:polygon(0_0,calc(100%_-_max(14px,calc(var(--u)*1.2)))_0,100%_50%,calc(100%_-_max(14px,calc(var(--u)*1.2)))_100%,0_100%)] animate-nosotros-bar',
-                bar.width,
-                bar.tone,
-                bar.delay,
-              ]}
-            >
-              <span class="opacity-70">{bar.num}</span>
-              {bar.label}
-              <span aria-hidden="true" class="pointer-events-none absolute inset-0 bg-crema/18 opacity-0 shadow-[inset_0_0_14px] shadow-crema/45 transition-opacity duration-500 group-data-[hilo-estado=on]/paso:opacity-100"></span>
-            </div>
-          ))
-        }
+        {bars.map((bar) => (
+          <div
+            data-hilo-paso
+            class:list={[
+              'group/paso relative flex h-[max(30px,calc(var(--u)*2.6))] origin-left items-center whitespace-nowrap transition-[translate] duration-500 ease-brand data-[hilo-estado=on]:translate-x-[max(4px,calc(var(--u)*0.4))] gap-[calc(var(--u)*0.8)] pr-[calc(var(--u)*2.2)] pl-[calc(var(--u)*1.1)] font-mono text-[max(10px,calc(var(--u)*0.78))] font-medium tracking-[0.1em] uppercase [clip-path:polygon(0_0,calc(100%_-_max(14px,calc(var(--u)*1.2)))_0,100%_50%,calc(100%_-_max(14px,calc(var(--u)*1.2)))_100%,0_100%)] animate-nosotros-bar',
+              bar.width,
+              bar.tone,
+              bar.delay,
+            ]}
+          >
+            <span class="opacity-70">{bar.num}</span>
+            {bar.label}
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 bg-crema/18 opacity-0 shadow-[inset_0_0_14px] shadow-crema/45 transition-opacity duration-500 group-data-[hilo-estado=on]/paso:opacity-100"
+            ></span>
+          </div>
+        ))}
       </div>
     </div>
   </div>
